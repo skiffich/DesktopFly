@@ -36,4 +36,3 @@ if ($LASTEXITCODE -ne 0) { throw 'GPU engine compilation failed.' }
 & (Join-Path $tools 'bin\Hostx64\x64\link.exe') /nologo "/OUT:$outputFile" "/LIBPATH:$(Join-Path $tools 'lib\x64')" "/LIBPATH:$($sdk.FullName)\ucrt\x64" "/LIBPATH:$($sdk.FullName)\um\x64" $objectFile d3d11.lib dxgi.lib d3dcompiler.lib kernel32.lib
 if ($LASTEXITCODE -ne 0) { throw 'GPU engine linking failed.' }
 Write-Host "Built: $outputFile"
-
