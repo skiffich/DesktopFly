@@ -1,0 +1,31 @@
+# Build output
+/DesktopFly/bin/
+/DesktopFly/obj/
+/tests/bin/
+
+# Local runtimes, installers and Python environment
+/.local/
+/.venv/
+node_modules/
+
+# Third-party datasets and generated connectome data
+/FlyWire/raw/
+/FlyWire/derived/
+
+# Local caches and logs
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.log
+
+# Generated sprite preview
+/DesktopFly/assets/sprite-preview.png
+
+# Local editor and OS files
+.vs/
+*.user
+*.suo
+.DS_Store
+Thumbs.db
+Desktop.ini
