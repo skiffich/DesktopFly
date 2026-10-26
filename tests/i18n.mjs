@@ -34,6 +34,7 @@ for (const file of [
   'program-tabs.js',
   'programs/desktop.js',
   'activity-panel.js',
+  'pulse-experiment.js',
   'neural-labels.js',
   'circuit.js',
   'renderer.js'

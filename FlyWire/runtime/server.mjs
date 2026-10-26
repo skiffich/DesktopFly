@@ -130,6 +130,7 @@ const viewerFiles = [
   'circuit.js',
   'detail-loader.js',
   'activity-panel.js',
+  'pulse-experiment.js',
   'neural-labels.js',
   'programs/desktop.js',
   'programs/desktop.html'
@@ -212,8 +213,12 @@ const httpServer = http.createServer(async (req, res) => {
         return;
       }
       if (url.pathname === '/api/stimulate') {
-        brain.stimulus(data.index, data.strength ?? 2);
-        send(res, 200, { ok: true });
+        if (data.observe != null && typeof data.observe !== 'boolean') throw Error('Invalid observation flag');
+        if (data.observe) send(res, 200, brain.observe(data.index, data.strength ?? 3));
+        else {
+          brain.stimulus(data.index, data.strength ?? 2);
+          send(res, 200, { ok: true });
+        }
         return;
       }
       if (url.pathname === '/api/pause' && typeof data.paused === 'boolean') {

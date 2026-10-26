@@ -121,13 +121,22 @@
               ></meter>
               <div id="probeSources"></div>
             </section>
-            <h3 id="connectionHeading">Куди передається сигнал</h3>
-            <div class="tabs">
-              <button id="outgoing" aria-pressed="true">Вихідні</button
-              ><button id="incoming" aria-pressed="false">Вхідні</button>
-            </div>
-            <p id="contactStatus" class="fine"></p>
-            <div id="connections" class="connectionList"></div>
+            <section id="pulseExperiment" class="pulseExperiment" hidden>
+              <div class="sectionHead"><h3 id="pulseTitle">Відгук на імпульс</h3><small id="pulseStatus"></small></div>
+              <canvas id="pulseTrace" width="280" height="96" aria-label="Збудження після тестового імпульсу"></canvas>
+              <div class="pulseKey"><span class="excitatory">+ підсилення</span><span class="inhibitory">− гальмування</span><span>↯ спрацювання</span></div>
+              <div id="pulseTargets"></div>
+              <p id="pulseEmpty" class="fine" hidden>Вихідних зв’язків немає.</p>
+            </section>
+            <details id="connectionBrowser" open>
+              <summary id="connectionHeading">Куди передається сигнал</summary>
+              <div class="tabs">
+                <button id="outgoing" aria-pressed="true">Вихідні</button
+                ><button id="incoming" aria-pressed="false">Вхідні</button>
+              </div>
+              <p id="contactStatus" class="fine"></p>
+              <div id="connections" class="connectionList"></div>
+            </details>
             <details>
               <summary>Дані нейрона</summary>
               <div id="neuronId" class="mono"></div>

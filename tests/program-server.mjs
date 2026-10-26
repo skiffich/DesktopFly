@@ -103,6 +103,25 @@ try {
   const initial = await state();
   assert.equal(initial.programId, null);
   assert.equal('desktop' in initial, false);
+  assert.equal((await fetch(base + '/pulse-experiment.js')).status, 200);
+  const observe = (data, headers = {}) => fetch(base + '/api/stimulate', {
+    method:'POST', headers:{'Content-Type':'application/json','X-FlyWire-Control':'1',...headers},
+    body:JSON.stringify(data)
+  });
+  for (const data of [{index:-1,observe:true}, {index:0,strength:6,observe:true}, {index:0,observe:'true'}])
+    assert.equal((await observe(data)).status,400);
+  assert.equal((await observe({index:0,observe:true},{Origin:'https://evil.example'})).status,403);
+  assert.equal((await observe({index:0,observe:true},{'X-FlyWire-Control':''})).status,403);
+  assert.equal((await state()).experiment,null,'Rejected observations must not start a recording');
+  const pause = paused => fetch(base + '/api/pause', {method:'POST',
+    headers:{'Content-Type':'application/json','X-FlyWire-Control':'1'},body:JSON.stringify({paused})});
+  await pause(true);
+  assert.equal((await observe({index:0,observe:true})).status,400);
+  assert.equal((await state()).experiment,null);
+  await pause(false);
+  assert.equal((await observe({index:0,strength:3,observe:true})).status,200);
+  const recorded=(await state()).experiment;
+  assert.equal(recorded.index,0);assert.ok(recorded.targets.length<=6);
   for (const route of ['neuron', 'probe', 'arbor', 'contacts']) {
     for (const value of [
       null,

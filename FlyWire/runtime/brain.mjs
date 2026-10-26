@@ -60,6 +60,26 @@ export class Brain {
       throw Error('Invalid stimulus');
     this.stimulation.set(i, Math.min(5, (this.stimulation.get(i) || 0) + strength));
   }
+  observe(index, strength = 3) {
+    if (this.paused) throw Error('Resume the simulation first');
+    this.stimulus(index, strength);
+    const targets = new Map(), graph = this.graph;
+    for (let e = graph.offsets[index]; e < graph.offsets[index + 1]; e++) {
+      const i = graph.targets[e];
+      if (!targets.has(i)) targets.set(i, {index:i, label:graph.nodes[i].type || graph.nodes[i].id,
+        synapses:0, weight:0, contribution:null, spikeTick:null, trace:[]});
+      const target = targets.get(i);
+      target.synapses += graph.counts[e];
+      target.weight += this.weights[e];
+    }
+    this.experiment = {
+      index, label:graph.nodes[index].type || graph.nodes[index].id,
+      start:this.tick, end:this.tick + 80, sourceTick:null, deliveryTick:null, done:false,
+      trace:[[this.tick, this.v[index] / (1 + this.adaptation[index])]],
+      targets:[...targets.values()].sort((a,b) => b.synapses-a.synapses).slice(0,6)
+    };
+    return {index, start:this.tick};
+  }
   probe(index) {
     const graph = this.graph;
     if (!Number.isInteger(index) || index < 0 || index >= graph.n) throw Error('Invalid index');
@@ -115,6 +135,11 @@ export class Brain {
         this.flow[from * groupCount + graph.groupCodes[target]] += Math.abs(weight);
       }
     }
+    const experiment = this.experiment;
+    if (experiment && !experiment.done && experiment.sourceTick !== null && experiment.deliveryTick === null) {
+      experiment.deliveryTick = this.tick + 1;
+      for (const target of experiment.targets) target.contribution = target.weight * this.recurrentScale;
+    }
     for (const [index, strength] of this.stimulation) this.current[index] += strength;
     this.stimulation.clear();
 
@@ -143,6 +168,20 @@ export class Brain {
     this.fired = fired;
     this.tick++;
 
+    if (experiment && !experiment.done) {
+      if (experiment.sourceTick === null && this.lastSpike[experiment.index] === this.tick)
+        experiment.sourceTick = this.tick;
+      for (const target of experiment.targets) {
+        if (experiment.deliveryTick !== null && target.spikeTick === null && this.lastSpike[target.index] === this.tick)
+          target.spikeTick = this.tick;
+        if ((this.tick - experiment.start) % 4 === 0)
+          target.trace.push([this.tick, this.v[target.index] / (1 + this.adaptation[target.index])]);
+      }
+      if ((this.tick - experiment.start) % 4 === 0)
+        experiment.trace.push([this.tick, this.v[experiment.index] / (1 + this.adaptation[experiment.index])]);
+      experiment.done = this.tick >= experiment.end;
+    }
+
     this.program?.update(this, now);
     this.ms = performance.now() - start;
   }
@@ -156,6 +195,7 @@ export class Brain {
       wallTime: Date.now(),
       paused: this.paused,
       spikes: this.fired.length,
+      experiment: this.experiment || null,
       programId: this.program?.id ?? null,
       ...this.program?.snapshot(now),
       groups: this.graph.manifest.groups.map((name, i) => ({

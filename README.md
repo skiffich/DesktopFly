@@ -27,6 +27,7 @@ All ignored by Git. Existing Node 22+ is reused. Python handles downloads; NumPy
 
 - View: drag rotate; wheel zoom; Shift/right-drag pan; Home reset.
 - Neuron: click select; F fit; Esc clear.
+- **Test impulse** records an 800 ms model response: voltage traces, direct signed contributions to six neighbors and observed firing. Click a neighbor to open it in 3D. Background activity is not a controlled causal comparison.
 - Fly: click swat; Ctrl+Shift+B bin anchor; Ctrl+Shift+F12 exit. Tray: pause/respawn/exit.
 
 Respawn: 10–25 s. Map freeze is display-only. UK/EN selection persists.

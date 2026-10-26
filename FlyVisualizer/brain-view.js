@@ -3,6 +3,7 @@ import { t, getLanguage } from './i18n.js';
 import { installActivityPanel, updateActivityPanel, updateProbe } from './activity-panel.js';
 import { installDetailLoader } from './detail-loader.js';
 import { loadCircuit } from './circuit.js';
+import { showExperiment } from './pulse-experiment.js';
 import { BrainRenderer } from './renderer.js';
 import { json, binary, control } from './brain-client.js';
 const $ = (id) => document.getElementById(id);
@@ -63,6 +64,8 @@ function clearSelection() {
   selectionRequest++;
   selected = null;
   renderer.clearSelection();
+  $('pulseExperiment').hidden = true;
+  $('connectionBrowser').open = true;
   $('viewMode').value = renderer.settings.mode;
   $('neuronName').textContent = t('Виберіть нейрон');
   $('neuronId').textContent = t('Клік у мозку або пошук за типом / Root ID');
@@ -75,6 +78,8 @@ function showSelection(node) {
   $('probeSources').replaceChildren();
   $('potential').value = 0;
   $('potentialValue').textContent = t('0% порогу');
+  $('pulseExperiment').hidden = true;
+  $('connectionBrowser').open = true;
   document.querySelector('.left').classList.remove('searching');
 
   $('selectionPeek').textContent = (node.type || t('Нейрон')) + t(' · Деталі ↓');
@@ -176,6 +181,9 @@ async function updateState(next, spikes) {
     $('spikes').textContent = state.spikes.toLocaleString(getLanguage());
     updateActivityPanel(state);
     updateDetail();
+    showExperiment(state.experiment, selected?.index, selectNeuron);
+    $('stimulate').disabled = !selected || state.paused ||
+      (state.experiment?.index === selected.index && !state.experiment.done);
     if (selected) {
       const requestedIndex = selected.index,
         probe = await json('/api/probe?index=' + requestedIndex);
@@ -268,8 +276,13 @@ async function main() {
   $('stimulate').onclick = () => {
     if (!selected) return;
     const neuron = selected;
-    control('stimulate', { index: neuron.index, strength: 3 })
-      .then(() => notice(t('Подано тестовий сигнал → ') + (neuron.type || t('нейрон'))))
+    if (state?.paused) return;
+    $('stimulate').disabled = true;
+    direction = 'outgoing';
+    $('viewMode').value = renderer.settings.mode = 'circuit';
+    listConnections();
+    refreshCircuit();
+    control('stimulate', { index: neuron.index, strength: 3, observe:true })
       .catch((error) => notice(error.message));
   };
   for (const next of ['outgoing', 'incoming'])
