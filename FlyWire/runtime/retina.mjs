@@ -27,3 +27,18 @@ export function retinalCell(s, point) {
   const row = clamp(Math.floor(Math.log(Math.max(55, Math.hypot(dx, dy)) / 55) / Math.log(11) * 9), 8);
   return eye * 72 + row * 8 + column;
 }
+
+// Read actual postsynaptic populations; no extra neurons or decision network.
+export function retinalReadouts(graph, cells) {
+  return cells.map(pool => {
+    const targets = new Set();
+    for (const source of pool)
+      for (let e = graph.offsets[source]; e < graph.offsets[source + 1]; e++)
+        if (graph.nodes[graph.targets[e]].group !== 'sensory') targets.add(graph.targets[e]);
+    return [...targets];
+  });
+}
+
+export function populationRate(brain, pool) {
+  return pool.reduce((sum, i) => sum + brain.rates[i], 0) / Math.max(1, pool.length);
+}

@@ -1,5 +1,6 @@
 import { Embodiment } from './desktop-behavior.mjs';
-import { retinalMap, retinalCell } from './retina.mjs';
+import { retinalMap, retinalCell, retinalReadouts, populationRate } from './retina.mjs';
+import { sampleDesktop, landable, clamp } from './desktop-senses.mjs';
 const finite = (value, limit = 1e6) => Number.isFinite(value) && Math.abs(value) <= limit;
 const unitArray = (value) =>
   Array.isArray(value) && value.length === 144 && value.every((v) => finite(v, 1) && v >= 0);
@@ -112,12 +113,15 @@ export class DesktopProgram {
     }
     this.motor = { left: 0, right: 0, central: 0 };
     this.retinalCells = retinalMap(graph.nodes, this.visual);
+    this.readouts = retinalReadouts(graph, this.retinalCells);
+    this.cellActivity = new Float32Array(144);
     this.retinalSummary = this.retinalCells.map((pool) => ({ count: pool.length, neurons: pool.slice(0, 3) }));
     this.body = new Embodiment();
     this.stop(0, 'Очікування сенсорів');
   }
   receive(sensors, now = performance.now()) {
     this.lastSensors = validateSensors(sensors);
+    this.sensory = sampleDesktop(this.lastSensors);
     this.sensorTime = now;
   }
   isConnected(now) {
@@ -135,42 +139,80 @@ export class DesktopProgram {
       reason
     };
   }
-  salience(brain, s, point) {
-    const pool = this.retinalCells[retinalCell(s, point)] || [];
-    return pool.reduce((sum, i) => sum + brain.rates[i], 0) / Math.max(1, pool.length);
-  }
-  encode(brain, now) {
+  encode(brain) {
     const s = this.lastSensors;
-    const p = this.body.perceive(s, now, (place) => this.salience(brain, s, place));
-    p.cursorCell = p.cursorVisible ? retinalCell(s, {x: s.cursorX, y: s.cursorY}) : -1;
-    this.encoding = p;
+    const p = this.sensory;
+    const cues = new Float32Array(144);
+    for (const place of s.places) {
+      const cell = retinalCell(s, place);
+      if (cell >= 0) cues[cell] = Math.max(cues[cell], (place.strength ?? .5) * .4 +
+        (place.kind === 'bin' ? p.binOdor : 0));
+    }
     for (const [cell, pool] of this.retinalCells.entries()) {
       const light = s.eyes?.[cell] ?? s.retina[cell];
       const on = s.lightOn?.[cell] ?? 0, off = s.lightOff?.[cell] ?? 0;
       for (const i of pool) {
         const pulse = (brain.tick + i * 13) % 37 < 12 ? 1 : .18;
         const cursor = cell === p.cursorCell ? .9 : 0;
-        brain.current[i] += (.18 + light * .7 + (on + off) * 2 + cursor) * pulse;
+        brain.current[i] += (.18 + light * .7 + (on + off) * 2 + cursor + cues[cell]) * pulse;
       }
     }
     const alarm = Math.max(p.threat, p.wallThreat * 0.5);
     for (let k = 0; k < this.mechanosensory.length; k++)
-      if ((brain.tick + k) % 11 < 4) brain.current[this.mechanosensory[k]] += alarm * 0.65;
-    const sniff = this.body.mode === 'sniff';
-    const odor = Math.max(p.cursorOdor * .6, p.binOdor, sniff ? .35 : 0);
+      if ((brain.tick + k) % 11 < 4) brain.current[this.mechanosensory[k]] += alarm * 3;
+    const odor = Math.max(p.cursorOdor * .6, p.binOdor);
+    const appetitiveCue = Math.max(p.binOdor, p.cursorOdor * (p.cursorVisible ? 1 : .5)) * (1 - p.threat);
     const drive = (pool, strength) => {
       for (const i of pool)
         if ((i + brain.tick) % 17 < 4) brain.current[i] += strength;
     };
     drive(this.olfactory, odor * 1.1);
-    drive(this.gustatory, sniff ? .9 : 0);
-    drive(this.reward, p.reward * .8);
+    drive(this.gustatory, p.contact ? .9 : 0);
+    drive(this.reward, appetitiveCue * .8);
     drive(this.aversion, alarm * .9);
     // Annotated EPG cells carry a synthetic heading code into the actual graph.
     this.compass.forEach((i, k) => {
       const direction = k / this.compass.length * Math.PI * 2;
       brain.current[i] += Math.max(0, Math.cos(s.heading - direction)) * .4;
     });
+  }
+  goal(brain, curiosity) {
+    const s = this.lastSensors, b = s.movementBounds;
+    this.readouts.forEach((pool, cell) => {
+      this.cellActivity[cell] = pool.reduce((sum, i) => sum + brain.rates[i] + Math.abs(brain.v[i]), 0) /
+        Math.max(1, pool.length);
+    });
+    const candidates = s.places.filter(p => landable(p) && p.y - 16 >= b.top && p.y - 16 <= b.bottom)
+      .map(p => ({...p, y: p.y - 16, surfaceY: p.y}));
+    if (curiosity > .05 && (this.sensory.cursorVisible || this.sensory.cursorOdor > .1))
+      candidates.push({x: s.cursorX, y: s.cursorY, kind: 'cursor'});
+    const score = p => {
+      const cell = retinalCell(s, {x: p.x, y: p.surfaceY ?? p.y});
+      const activity = cell >= 0 ? this.cellActivity[cell] : 0;
+      return p.kind === 'cursor' ? Math.max(activity, populationRate(brain, this.olfactory)) * curiosity : activity;
+    };
+    let best = null, highest = .001;
+    for (const p of candidates) {
+      const value = score(p);
+      if (value > highest) { best = p; highest = value; }
+    }
+    const held = this.body.goal;
+    const current = held && candidates.find(p => p.kind === held.kind &&
+      Math.hypot(p.x - held.x, p.y - held.y) < 36);
+    if (current && score(current) >= highest * .85) best = current;
+    if (best) {
+      const cell = retinalCell(s, {x: best.x, y: best.surfaceY ?? best.y});
+      const odor = best.kind === 'cursor' && populationRate(brain, this.olfactory) > (this.cellActivity[cell] ?? 0);
+      const pool = odor ? this.olfactory : this.readouts[cell] || [];
+      const response = i => brain.rates[i] + (odor ? 0 : Math.abs(brain.v[i]));
+      const neuron = pool.reduce((winner, i) => winner == null || response(i) > response(winner) ? i : winner, null);
+      return {...best, neuralScore: score(best), neuron};
+    }
+    // No selected object: decode bilateral descending activity as a free-flight vector.
+    const turn = Math.tanh((this.motor.right - this.motor.left) * 8);
+    const direction = s.heading + turn;
+    return {kind: 'waypoint', x: clamp(s.x + Math.cos(direction) * 240, b.left, b.right),
+      y: clamp(s.y + Math.sin(direction) * 240, b.top, b.bottom)};
   }
   update(brain, now) {
     const sensors = this.lastSensors,
@@ -180,12 +222,23 @@ export class DesktopProgram {
       const instant = pool.reduce((sum, i) => sum + brain.rates[i], 0) / Math.max(1, pool.length);
       this.motor[side] = pool.length ? this.motor[side] * 0.95 + instant * 0.05 : 0;
     }
-    if (connected)
+    if (connected) {
+      const reward = Math.tanh(populationRate(brain, this.reward) * .7);
+      const fear = Math.tanh(populationRate(brain, this.mechanosensory) * 1.2 +
+        populationRate(brain, this.aversion) * .1);
+      const escape = fear > .3 && fear > reward * .4;
+      const curiosity = escape ? 0 : reward;
+      const intent = {
+        goal: this.goal(brain, curiosity), escape, alarmPoint: this.sensory.alarmPoint,
+        inspect: populationRate(brain, this.gustatory) + populationRate(brain, this.olfactory) >
+          (this.motor.left + this.motor.right + this.motor.central) / 3 * 8
+      };
       this.action = {
-        ...this.body.command(sensors, this.encoding, this.motor, now),
+        ...this.body.command(sensors, intent, this.motor, now),
         brainTick: brain.tick
       };
-    else this.stop(brain.tick, sensors?.paused ? 'Пауза мушки' : undefined);
+      this.encoding = {...this.sensory, reward, curiosity, threat: fear, fleeing: escape, mode: this.action.mode};
+    } else this.stop(brain.tick, sensors?.paused ? 'Пауза мушки' : undefined);
     this.engagement = Object.fromEntries(
       ['visual', 'olfactory', 'gustatory', 'mechanosensory', 'reward', 'aversion', 'compass'].map((name) => {
         const pool = this[name];
@@ -200,7 +253,6 @@ export class DesktopProgram {
       action: this.action,
       encoding: this.encoding || null,
       engagement: this.engagement || {},
-      behaviorEvents: this.body.events.slice(),
       desktop: s
         ? {
             connected: now - this.sensorTime < 1000,

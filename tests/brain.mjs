@@ -132,6 +132,8 @@ for (let i = 0; i < 300; i++) {
   brain.sense(alarm, 60000 + i * 10);
   brain.step(60000 + i * 10);
 }
+assert.equal(brain.program.action.mode, 'flee', 'Full connectome activity must decode alarm into escape');
+assert.equal(brain.program.encoding.curiosity, 0, 'Neural alarm must suppress pursuit');
 tailSpikes = 0;
 for (let i = 0; i < 300; i++) {
   brain.step(80000 + i * 10);
