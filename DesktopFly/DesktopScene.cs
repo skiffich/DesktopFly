@@ -84,6 +84,9 @@ internal sealed class DesktopScene
         }
     }
     public double CursorSpeed { get; private set; }
+    public double[] Eyes { get { return vision.Eyes; } }
+    public double[] LightOn { get { return vision.LightOn; } }
+    public double[] LightOff { get { return vision.LightOff; } }
     public List<Place> Places
     {
         get
@@ -92,7 +95,7 @@ internal sealed class DesktopScene
         }
     }
 
-    public void Update(IntPtr ownWindow, Screen screen)
+    public void Update(IntPtr ownWindow, Screen screen, Point body, double heading)
     {
         DateTime now = DateTime.UtcNow;
         Point cursor = Cursor.Position;
@@ -153,7 +156,7 @@ internal sealed class DesktopScene
         lastCapture = now;
         try
         {
-            Rectangle bounds = screen.Bounds;
+            Rectangle bounds = screen.WorkingArea;
             using (Bitmap capture = new Bitmap(bounds.Width, bounds.Height))
             using (Graphics graphics = Graphics.FromImage(capture))
             using (Bitmap thumbnail = new Bitmap(
@@ -163,7 +166,7 @@ internal sealed class DesktopScene
                 graphics.CopyFromScreen(bounds.Location, Point.Empty, bounds.Size);
                 tiny.InterpolationMode = InterpolationMode.HighQualityBilinear;
                 tiny.DrawImage(capture, new Rectangle(0, 0, 320, 180));
-                vision.Analyze(thumbnail, bounds, own);
+                vision.Analyze(thumbnail, bounds, own, body, heading);
                 List<Place> combined = new List<Place>(geometryPlaces);
                 if(!binArea.IsEmpty&&!BinVisible(binArea,ownWindow))combined.RemoveAll(p=>p.kind=="bin");
                 combined.AddRange(vision.Surfaces);

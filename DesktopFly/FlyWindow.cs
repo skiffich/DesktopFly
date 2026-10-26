@@ -157,7 +157,7 @@ internal sealed class FlyWindow : Form
         {
             nextSense = now.AddMilliseconds(100);
             if (!paused && !dead)
-                scene.Update(Handle, screen);
+                scene.Update(Handle, screen, body, heading);
             Rectangle bounds = screen.WorkingArea;
             Point inset = new Point(body.X - Left, body.Y - Top);
             brain.Publish(json.Serialize(new
@@ -184,6 +184,9 @@ internal sealed class FlyWindow : Form
                         bottom = bounds.Bottom - Height + inset.Y
                     },
                 retina = scene.Retina,
+                eyes = scene.Eyes,
+                lightOn = scene.LightOn,
+                lightOff = scene.LightOff,
                 motion = scene.Motion,
                 places = scene.Places,
                 paused = paused || menu.Visible,

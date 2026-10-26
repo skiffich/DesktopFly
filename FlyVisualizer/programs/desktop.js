@@ -10,6 +10,7 @@ export const placeName = (kind) =>
     waypoint: t('Точка польоту')
   })[kind] || t('Опора');
 let panel;
+let eyeCell = 0;
 const $ = (id) => panel.querySelector('#' + id);
 let latest = null,
   frozen = null,
@@ -356,10 +357,37 @@ const eventLabels = {
   takeoff: 'Зліт',
   explore: 'Дослідження'
 };
+
+function drawEyes(state) {
+  const d = state?.desktop, channel = $('eyeMode').value;
+  const values = d?.connected ? d[channel] : null;
+  for (const [eye, id] of ['leftEye', 'rightEye'].entries()) {
+    const ctx = $(id).getContext('2d');
+    ctx.clearRect(0, 0, 160, 180);
+    for (let i = 0; i < 72; i++) {
+      const cell = eye * 72 + i, v = values?.[cell] ?? 0;
+      ctx.fillStyle = channel === 'eyes'
+        ? `rgb(${Math.round(v * 200)},${Math.round(v * 235)},${Math.round(v * 245)})`
+        : channel === 'lightOn' ? `rgba(80,230,180,${.06 + v * .94})` : `rgba(255,160,100,${.06 + v * .94})`;
+      ctx.fillRect(i % 8 * 20 + 1, Math.floor(i / 8) * 20 + 1, 18, 18);
+      if (cell === eyeCell) {
+        ctx.strokeStyle = '#f3d08d';
+        ctx.strokeRect(i % 8 * 20 + .5, Math.floor(i / 8) * 20 + .5, 19, 19);
+      }
+    }
+  }
+  const pool = d?.connected ? d.retinalCells?.[eyeCell] : null;
+  $('eyeNeuron').disabled = !pool?.neurons.length;
+  $('eyeReading').textContent = values
+    ? t('Світло {0}% · ON {1}% · OFF {2}% · входів {3}',
+        Math.round((d.eyes?.[eyeCell] ?? 0) * 100), Math.round((d.lightOn?.[eyeCell] ?? 0) * 100),
+        Math.round((d.lightOff?.[eyeCell] ?? 0) * 100), pool?.count ?? 0)
+    : t('Очікування даних');
+}
 export const desktopProgram = {
   id: 'desktop',
   label: 'Десктопна мушка',
-  async mount(root, { control, notice }) {
+  async mount(root, { control, notice, showNeuron }) {
     const response = await fetch('/programs/desktop.html');
     if (!response.ok) throw Error('Desktop interface: HTTP ' + response.status);
     root.innerHTML = await response.text();
@@ -376,6 +404,27 @@ export const desktopProgram = {
       }
     };
     installMap();
+    $('eyeMode').onchange = () => drawEyes(frozen || latest);
+    for (const [eye, id] of ['leftEye', 'rightEye'].entries()) {
+      const canvas = $(id);
+      canvas.onclick = (event) => {
+        const r = canvas.getBoundingClientRect();
+        eyeCell = eye * 72 + Math.min(8, Math.max(0, Math.floor((event.clientY - r.top) / r.height * 9))) * 8
+          + Math.min(7, Math.max(0, Math.floor((event.clientX - r.left) / r.width * 8)));
+        drawEyes(frozen || latest);
+      };
+      canvas.onkeydown = (event) => {
+        const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -8, ArrowDown: 8 }[event.key];
+        if (!step) return;
+        event.preventDefault();
+        eyeCell = eye * 72 + Math.max(0, Math.min(71, eyeCell % 72 + step));
+        drawEyes(frozen || latest);
+      };
+    }
+    $('eyeNeuron').onclick = () => {
+      const index = (frozen || latest)?.desktop.retinalCells?.[eyeCell]?.neurons[0];
+      if (index != null) showNeuron?.(index);
+    };
     return {
       update(next) {
         connected = next.programId === 'desktop';
@@ -425,6 +474,7 @@ export const desktopProgram = {
             })
         );
         updateMap(state);
+        drawEyes(frozen || state);
       }
     };
   }

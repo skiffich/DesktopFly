@@ -1,6 +1,6 @@
 import { t, installLanguageSwitch } from './i18n.js';
 import { connectBrain } from './brain-client.js';
-import { startBrainView } from './brain-view.js';
+import { startBrainView, selectNeuron } from './brain-view.js';
 import { installProgramTabs } from './program-tabs.js';
 import { desktopProgram } from './programs/desktop.js';
 
@@ -34,6 +34,9 @@ brain.subscribe(
 document.getElementById('pause').onclick = () =>
   brain.control('pause', { paused: !paused }).catch((error) => notice(error.message));
 startBrainView(brain, notice);
-installProgramTabs(programs, { control: brain.control, notice })
+installProgramTabs(programs, { control: brain.control, notice, showNeuron(index) {
+  document.getElementById('brainTab').click();
+  selectNeuron(index);
+} })
   .then((update) => brain.subscribe(update))
   .catch((error) => notice(error.message));

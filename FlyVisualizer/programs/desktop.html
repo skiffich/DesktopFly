@@ -50,10 +50,27 @@
     </div>
   </article>
   <article class="modelDetails">
+    <div class="eyePanel">
+      <div class="eyeToolbar">
+        <h2>Два ока</h2>
+        <select id="eyeMode" aria-label="Канали зору">
+          <option value="eyes">Світло</option>
+          <option value="lightOn">ON · світлішає</option>
+          <option value="lightOff">OFF · темнішає</option>
+        </select>
+      </div>
+      <div class="eyePair">
+        <label>Ліве<canvas id="leftEye" width="160" height="180" tabindex="0" aria-label="Ліве око"></canvas></label>
+        <label>Праве<canvas id="rightEye" width="160" height="180" tabindex="0" aria-label="Праве око"></canvas></label>
+      </div>
+      <p id="eyeReading" class="fine" aria-live="polite">Оберіть ділянку ока.</p>
+      <button id="eyeNeuron" disabled>Нейрон у 3D</button>
+      <p class="fine">Ближче вгорі, далі внизу. Поля повертаються разом із мушкою. Просторовий адаптер, не точна ретинотопія.</p>
+    </div>
     <details>
       <summary>Як це працює</summary>
       <p class="intro">
-        Зір — це карта яскравості 16 × 9. Зміни зображення, курсор і геометрія опор подаються в
+        Зір — два поля 8 × 9 з каналами ON/OFF. Зміни зображення, курсор і геометрія опор подаються в
         модель. Низхідна нейронна активність впливає на рух; адаптер задає посадку, повзання й
         втечу.
       </p>

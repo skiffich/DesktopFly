@@ -10,17 +10,25 @@ internal sealed class ScreenPerception
     private const int Width = 320, Height = 180;
     private float[] previous;
     private Rectangle previousExcluded;
+    private double[] previousEyes;
+    public double[] Eyes { get; private set; }
+    public double[] LightOn { get; private set; }
+    public double[] LightOff { get; private set; }
     public double[] Retina { get; private set; }
     public double[] Motion { get; private set; }
     public List<Place> Surfaces { get; private set; }
     public ScreenPerception()
     {
         Retina = new double[144];
+        Eyes = new double[144];
+        LightOn = new double[144];
+        LightOff = new double[144];
         Motion = new double[144];
         Surfaces = new List<Place>();
     }
 
-    public void Analyze(Bitmap thumbnail, Rectangle screen, Rectangle excluded)
+    public void Analyze(Bitmap thumbnail, Rectangle screen, Rectangle excluded,
+        PointF eyePosition = default(PointF), double heading = 0)
     {
         if (thumbnail.Width != Width || thumbnail.Height != Height)
             throw new ArgumentException("Expected 320x180 analysis image");
@@ -67,9 +75,47 @@ internal sealed class ScreenPerception
         }
         Retina = retina;
         Motion = motion;
+        SampleEyes(luminance, screen, excluded, eyePosition, heading);
         previous = luminance;
         previousExcluded = excluded;
         Surfaces = DetectLines(luminance, Width, Height, screen, excluded);
+    }
+
+    // Two head-relative fans: 8 angles x 9 logarithmic distances per eye.
+    // A desktop projection, not a reconstruction of physical ommatidia.
+    private void SampleEyes(float[] image, Rectangle screen, Rectangle excluded,
+        PointF position, double heading)
+    {
+        double[] eyes = new double[144], on = new double[144], off = new double[144];
+        for (int i = 0; i < eyes.Length; i++)
+        {
+            int eye = i / 72, column = i % 8, row = i % 72 / 8;
+            double direction = heading + (eye == 0 ? -.9 : .9) + ((column + .5) / 8 - .5) * 1.8;
+            double distance = 55 * Math.Pow(11, (row + .5) / 9);
+            double worldX = position.X + Math.Cos(direction) * distance,
+                worldY = position.Y + Math.Sin(direction) * distance;
+            if (!screen.Contains((int)worldX, (int)worldY) || excluded.Contains((int)worldX, (int)worldY))
+                continue;
+            double x = Math.Max(0, Math.Min(Width - 1.001, (worldX - screen.Left) / screen.Width * Width)),
+                y = Math.Max(0, Math.Min(Height - 1.001, (worldY - screen.Top) / screen.Height * Height));
+            int ix = (int)x, iy = (int)y;
+            double fx = x - ix, fy = y - iy;
+            eyes[i] = Math.Round(
+                image[iy * Width + ix] * (1 - fx) * (1 - fy) +
+                image[iy * Width + ix + 1] * fx * (1 - fy) +
+                image[(iy + 1) * Width + ix] * (1 - fx) * fy +
+                image[(iy + 1) * Width + ix + 1] * fx * fy, 3);
+            if (previousEyes != null)
+            {
+                double change = eyes[i] - previousEyes[i];
+                on[i] = Math.Max(0, change);
+                off[i] = Math.Max(0, -change);
+            }
+        }
+        Eyes = eyes;
+        LightOn = on;
+        LightOff = off;
+        previousEyes = eyes;
     }
 
     public static List<Place> DetectLines(

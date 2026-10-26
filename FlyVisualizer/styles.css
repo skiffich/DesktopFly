@@ -1762,3 +1762,11 @@ dl {
   padding: 8px;
   font-size: 12px;
 }
+/* Compact, head-relative retinal view. */
+.eyePanel { padding: 18px 0; }
+.eyeToolbar, .eyePair { display: flex; gap: 16px; justify-content: space-between; align-items: center; }
+.eyeToolbar h2 { margin: 0; }
+.eyePair { justify-content: flex-start; margin: 14px 0; }
+.eyePair label { display: grid; gap: 6px; color: var(--muted, #91a4b1); font-size: 12px; }
+.eyePair canvas { width: 128px; height: 144px; border-radius: 8px; cursor: crosshair; background: #101c27; }
+.eyeToolbar select { max-width: 180px; background: #101c27; color: #cde1e8; border: 1px solid #304451; padding: 6px; border-radius: 6px; }

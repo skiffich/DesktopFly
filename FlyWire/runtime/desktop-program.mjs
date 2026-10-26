@@ -1,4 +1,5 @@
 import { Embodiment } from './desktop-behavior.mjs';
+import { retinalMap, retinalCell } from './retina.mjs';
 const finite = (value, limit = 1e6) => Number.isFinite(value) && Math.abs(value) <= limit;
 const unitArray = (value) =>
   Array.isArray(value) && value.length === 144 && value.every((v) => finite(v, 1) && v >= 0);
@@ -26,6 +27,9 @@ export function validateSensors(value) {
     throw Error('Invalid movement bounds');
   if (!unitArray(value.retina) || (value.motion != null && !unitArray(value.motion)))
     throw Error('Invalid retina or motion map');
+  const eyeKeys = ['eyes', 'lightOn', 'lightOff'];
+  const hasEyes = eyeKeys.some((key) => value[key] != null);
+  if (hasEyes && !eyeKeys.every((key) => unitArray(value[key]))) throw Error('Invalid eye channels');
   if (value.cursorSpeed != null && (!finite(value.cursorSpeed, 20000) || value.cursorSpeed < 0))
     throw Error('Invalid cursor speed');
   const kinds = ['bin', 'shelter', 'edge', 'surface', 'window', 'visual-line'];
@@ -63,6 +67,9 @@ export function validateSensors(value) {
     bounds: area,
     movementBounds: movement,
     retina: value.retina.slice(),
+    eyes: hasEyes ? value.eyes.slice() : null,
+    lightOn: hasEyes ? value.lightOn.slice() : null,
+    lightOff: hasEyes ? value.lightOff.slice() : null,
     motion: value.motion?.slice() || Array(144).fill(0),
     cursorSpeed: finite(value.cursorSpeed, 20000) ? Math.max(0, value.cursorSpeed) : 0,
     places,
@@ -93,6 +100,8 @@ export class DesktopProgram {
         ].push(index);
     }
     this.motor = { left: 0, right: 0, central: 0 };
+    this.retinalCells = retinalMap(graph.nodes, this.visual);
+    this.retinalSummary = this.retinalCells.map((pool) => ({ count: pool.length, neurons: pool.slice(0, 3) }));
     this.body = new Embodiment();
     this.stop(0, 'Очікування сенсорів');
   }
@@ -116,63 +125,20 @@ export class DesktopProgram {
     };
   }
   salience(brain, s, point) {
-    const x = Math.max(
-      0,
-      Math.min(15, Math.floor(((point.x - s.bounds.left) / (s.bounds.right - s.bounds.left)) * 16))
-    );
-    const y = Math.max(
-      0,
-      Math.min(8, Math.floor(((point.y - s.bounds.top) / (s.bounds.bottom - s.bounds.top)) * 9))
-    );
-    let sum = 0,
-      count = 0;
-    for (let channel = y * 16 + x; channel < this.visual.length; channel += 144) {
-      sum += brain.rates[this.visual[channel]];
-      count++;
-    }
-    return sum / Math.max(1, count);
+    const pool = this.retinalCells[retinalCell(s, point)] || [];
+    return pool.reduce((sum, i) => sum + brain.rates[i], 0) / Math.max(1, pool.length);
   }
   encode(brain, now) {
     const s = this.lastSensors;
     const p = this.body.perceive(s, now, (place) => this.salience(brain, s, place));
     this.encoding = p;
-    const targetX = Math.max(
-        1,
-        Math.min(
-          14,
-          Math.floor(((this.body.goal.x - s.bounds.left) / (s.bounds.right - s.bounds.left)) * 16)
-        )
-      ),
-      targetY = Math.max(
-        1,
-        Math.min(
-          7,
-          Math.floor(((this.body.goal.y - s.bounds.top) / (s.bounds.bottom - s.bounds.top)) * 9)
-        )
-      );
-    for (let k = 0; k < this.visual.length; k++) {
-      const i = this.visual[k],
-        channel = k % 144,
-        side = this.graph.sides[i] || (k % 2 ? 1 : -1),
-        pixel = s.retina[channel],
-        contrast = Math.abs(pixel - s.retina[(channel + 1) % 144]),
-        directional = Math.max(0, (side * p.desiredTurn) / Math.PI);
-      // Distinct receptive channels and staggered drive prevent synchronized retina floods.
-      const pulse = (brain.tick + k * 13) % 37 < 12 ? 1 : 0.18;
-      const attention =
-        Math.abs((channel % 16) - targetX) <= 1 && Math.abs(Math.floor(channel / 16) - targetY) <= 1
-          ? 0.6
-          : 0;
-      brain.current[i] +=
-        (0.32 +
-          pixel * 0.65 +
-          contrast * 0.8 +
-          s.motion[channel] * 1.8 +
-          directional * 1.1 +
-          p.threat * 0.9 +
-          p.wallThreat * 0.3 +
-          attention) *
-        pulse;
+    for (const [cell, pool] of this.retinalCells.entries()) {
+      const light = s.eyes?.[cell] ?? s.retina[cell];
+      const on = s.lightOn?.[cell] ?? 0, off = s.lightOff?.[cell] ?? 0;
+      for (const i of pool) {
+        const pulse = (brain.tick + i * 13) % 37 < 12 ? 1 : .18;
+        brain.current[i] += (.18 + light * .7 + (on + off) * 2) * pulse;
+      }
     }
     const alarm = Math.max(p.threat, p.wallThreat * 0.5);
     for (let k = 0; k < this.mechanosensory.length; k++)
@@ -212,6 +178,10 @@ export class DesktopProgram {
             movementBounds: s.movementBounds,
             places: s.places,
             retina: s.retina,
+            eyes: s.eyes,
+            lightOn: s.lightOn,
+            lightOff: s.lightOff,
+            retinalCells: this.retinalSummary,
             motion: s.motion,
             dead: s.dead,
             paused: s.paused,

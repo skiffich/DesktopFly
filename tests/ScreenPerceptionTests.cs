@@ -73,6 +73,24 @@ internal static class ScreenPerceptionTests
             graphics.Clear(Color.White);
             self.Analyze(image, bounds, Rectangle.Empty);
             Require(Mean(self.Motion) == 0, "Previous fly footprint must not produce self-startle");
+            ScreenPerception eyes = new ScreenPerception();
+            PointF center = new PointF(800, 450);
+            graphics.Clear(Color.Black);
+            eyes.Analyze(image, bounds, Rectangle.Empty, center, 0);
+            Require(Mean(eyes.LightOn) == 0, "First retinal frame has no ON transient");
+            graphics.Clear(Color.White);
+            eyes.Analyze(image, bounds, Rectangle.Empty, center, 0);
+            Require(Mean(eyes.LightOn) > .9 && Mean(eyes.LightOff) == 0, "Light onset is ON only");
+            eyes.Analyze(image, bounds, Rectangle.Empty, center, 0);
+            Require(Mean(eyes.LightOn) == 0, "Stable retina has no ON transient");
+            graphics.Clear(Color.Black);
+            eyes.Analyze(image, bounds, Rectangle.Empty, center, 0);
+            Require(Mean(eyes.LightOff) > .9, "Light offset creates OFF transient");
+            graphics.FillRectangle(Brushes.White, 0, 0, 320, 90);
+            eyes.Analyze(image, bounds, Rectangle.Empty, center, 0);
+            Require(eyes.Eyes[0] > .9 && eyes.Eyes[72] < .1, "Left eye samples head-left");
+            eyes.Analyze(image, bounds, Rectangle.Empty, center, Math.PI);
+            Require(eyes.Eyes[0] < .1 && eyes.Eyes[72] > .9, "Eyes rotate with heading");
         }
         Console.WriteLine(
             "PASS: horizontal surfaces; flat screen; self exclusion; malformed images; temporal changes; stable frame. Synthetic images only.");

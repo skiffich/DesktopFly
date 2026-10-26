@@ -121,7 +121,7 @@ function showSelection(node) {
   listConnections();
 }
 
-async function selectNeuron(index, options = {}) {
+export async function selectNeuron(index, options = {}) {
   if (index == null) {
     clearSelection();
     return;
