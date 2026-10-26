@@ -1,0 +1,87 @@
+{
+  "node": {
+    "version": "24.22.1",
+    "directory": "node-v24.22.1-win-x64",
+    "url": "https://nodejs.org/dist/v24.22.1/node-v24.22.1-win-x64.zip",
+    "sha256": "d2046d28c2c3dcd211ac5145c0bf30e2047ef9dfb306693c8c6e2eccd8b95fa5"
+  },
+  "python": {
+    "version": "3.13.17",
+    "url": "https://www.python.org/ftp/python/3.13.17/python-3.13.17-amd64.exe",
+    "sha256": "5da012101ba2e17113a9a1cd901e9ce1441086f2b7ecb5de06ec94163899a190"
+  },
+  "datasets": [
+    {
+      "name": "neuron_annotations_v2.1.0.tsv",
+      "url": "https://raw.githubusercontent.com/flyconnectome/flywire_annotations/ebd66db2596fcc39c6950fb54ea3efa00f7fe8a0/supplemental_files/Supplemental_file1_neuron_annotations.tsv",
+      "bytes": 27015208,
+      "sha256": "30be6c73975a70c56d930e27911f36455d3886e15abf383b78edd2a5d679e0b6"
+    },
+    {
+      "name": "neurons.csv.gz",
+      "url": "https://storage.googleapis.com/flywire-data/codex/data/fafb/783/neurons.csv.gz",
+      "bytes": 1679884,
+      "sha256": "6a6b3759e635f0f35a677d169052362131ec61d95f55919298b55c43fce4e719"
+    },
+    {
+      "name": "connections_no_threshold.csv.gz",
+      "url": "https://storage.googleapis.com/flywire-data/codex/data/fafb/783/connections_no_threshold.csv.gz",
+      "bytes": 212093967,
+      "sha256": "e40e028b47f9bfc9b6b5a8da534be307eaded1f716b9a39e2c4a586c9f7fc67e"
+    },
+    {
+      "name": "sk_lod1_783_healed_ds2.parquet",
+      "url": "https://zenodo.org/api/records/10877326/files/sk_lod1_783_healed_ds2.parquet/content",
+      "bytes": 5355543468,
+      "md5": "a4c104776f33ec539ef859064c4de3df"
+    },
+    {
+      "name": "flywire_synapses_783.feather",
+      "url": "https://zenodo.org/api/records/10676866/files/flywire_synapses_783.feather/content",
+      "bytes": 9492998242,
+      "md5": "f8f1b97c9d4b0ea9b4c8b287f6b99091"
+    }
+  ],
+  "outputs": {
+    "core": {
+      "manifest.json": 0,
+      "nodes.json": 31639836,
+      "offsets.bin": 557024,
+      "targets.bin": 67391988,
+      "sources.bin": 67391988,
+      "counts.bin": 67391988,
+      "neuropils.bin": 33695994,
+      "incomingOffsets.bin": 557024,
+      "incomingEdges.bin": 67391988,
+      "inputSum.bin": 557020,
+      "positions.bin": 1671060,
+      "transmitters.bin": 139255,
+      "groupCodes.bin": 139255,
+      "sides.bin": 139255
+    },
+    "skeletons": {
+      "skeleton-records.bin": 4292454912,
+      "skeleton-offsets.bin": 1114040,
+      "morphology.json": 0
+    },
+    "overview": {
+      "morphology.bin": 71210424,
+      "morphology-index.bin": 23736808,
+      "morphology-path.bin": 23736808
+    },
+    "contacts": {
+      "synapses-out.bin": 1743775040,
+      "synapses-in.bin": 1743775040,
+      "synapse-out-offsets.bin": 557024,
+      "synapse-in-offsets.bin": 557024,
+      "synapses.json": 0
+    }
+  },
+  "sprite": "DesktopFly/assets/Спрайт-лист мультяшних фруктових мушок.png",
+  "inputs": {
+    "core": ["neuron_annotations_v2.1.0.tsv", "neurons.csv.gz", "connections_no_threshold.csv.gz"],
+    "skeletons": ["sk_lod1_783_healed_ds2.parquet"],
+    "overview": [],
+    "contacts": ["flywire_synapses_783.feather"]
+  }
+}
