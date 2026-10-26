@@ -1,0 +1,49 @@
+# FlyWire
+
+Windows 10/11 x64; PowerShell 5.1 x64; .NET 4.8; WebGL2. Recommended: 16 GB RAM, 40 GB free. Setup: ~15 GB download, ~24 GB retained.
+
+## Run
+
+- `Start-FlyWire.cmd`: setup/build/launch.
+- `Setup-FlyWire.cmd`: setup only; `-Check`: inspect; `-Yes`: approve downloads.
+
+Setup resumes incomplete stages and verifies checksums. Move corrupt archives aside before retrying. Stop the server before preparation. Restricted PowerShell scripts require separate process-only approval; saved policy is unchanged.
+
+## Dependencies
+
+Sources/versions/hashes: [sources.json](setup/sources.json). Wheels: [requirements.txt](FlyWire/tools/requirements.txt).
+
+| Files | Content |
+| --- | --- |
+| `.local/` | Node/Python, installers, cache |
+| `.venv/` | NumPy/PyArrow |
+| `FlyWire/raw/` | External datasets |
+| `FlyWire/derived/` | Generated brain |
+| `DesktopFly/bin/` | Native build |
+
+All ignored by Git. Existing Node 22+ is reused. Python handles downloads; NumPy/PyArrow handle skeletons/contacts. No npm dependencies or global PATH/Python changes. Python uses its per-user installer. Missing .NET/VC++: follow setup's official installer links.
+
+## Controls
+
+- View: drag rotate; wheel zoom; Shift/right-drag pan; Home reset.
+- Neuron: click select; F fit; Esc clear.
+- Fly: click swat; Ctrl+Shift+B bin anchor; Ctrl+Shift+F12 exit. Tray: pause/respawn/exit.
+
+Respawn: 10–25 s. Map freeze is display-only. UK/EN selection persists.
+
+## Development
+
+Test files: `tests/*.mjs`, `tests/Test-*.ps1`, `tests/*.py`. Examples from the project root:
+
+```powershell
+$node = (& .\setup\Setup.ps1 -Check).Node
+& $node tests/binary.mjs
+powershell -File tests/Test-Setup.ps1
+.venv\Scripts\python.exe -B tests/download-data.py
+```
+
+Full-graph tests require prepared data; Python tests require the pinned environment. `arbor-server.mjs` requires a running server. `desktop-bridge.mjs` injects sensors: stop the native fly.
+
+Windows PowerShell scripts: `DesktopFly/Build.ps1`, `DesktopFly/Preview-Sprites.ps1`. Native `--inspect` / `--inspect-overlay` activate sensors.
+
+[Architecture](ARCHITECTURE.md)
