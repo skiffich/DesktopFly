@@ -9,6 +9,7 @@ const server = spawn(
   [
     fileURLToPath(new URL('../FlyWire/runtime/server.mjs', import.meta.url)),
     '--port=4188',
+    '--cpu',
     '--program=none',
     '--no-desktop-pipe'
   ],

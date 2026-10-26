@@ -1,6 +1,7 @@
 # Build output
 /DesktopFly/bin/
 /DesktopFly/obj/
+/FlyWire/gpu/bin/
 /tests/bin/
 
 # Local runtimes, installers and Python environment

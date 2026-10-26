@@ -5,6 +5,7 @@ import { resolve, dirname, relative, isAbsolute, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Connectome } from './connectome.mjs';
 import { Brain } from './brain.mjs';
+import { GpuBrain } from './gpu-brain.mjs';
 import { DesktopProgram } from './desktop-program.mjs';
 import { readArray, readBytes } from './binary.mjs';
 import { arborPath, arborLines } from './arbor.mjs';
@@ -13,8 +14,9 @@ const root = realpathSync(resolve(dirname(fileURLToPath(import.meta.url)), '../.
 export const PIPE = '\\\\.\\pipe\\FlyWireDesktopBrain-v1';
 const port = Number(process.argv.find((a) => a.startsWith('--port='))?.split('=')[1] || 4187);
 if (!Number.isInteger(port) || port < 1024 || port > 65535) throw Error('Invalid port');
-const graph = new Connectome(resolve(root, 'FlyWire/derived/brain')),
-  brain = new Brain(graph);
+const graph = new Connectome(resolve(root, 'FlyWire/derived/brain'));
+const brain = process.argv.includes('--cpu') ? new Brain(graph) : new GpuBrain(graph);
+if (brain instanceof GpuBrain) await brain.initialize(root);
 const programs = new Map([['desktop', () => new DesktopProgram(graph)]]);
 const programId = process.argv.find((arg) => arg.startsWith('--program='))?.slice(10) ?? 'desktop';
 if (programId !== 'none' && !programs.has(programId)) throw Error('Unknown program');
@@ -32,18 +34,29 @@ let skeletonOffsets = null;
 let lastTick = performance.now(),
   steps = 0,
   lag = 0;
-const timer = setInterval(() => {
-  const now = performance.now();
-  let due = Math.min(5, Math.floor((now - lastTick) / 10));
-  if (now - lastTick > 60) {
-    lag++;
-    lastTick = now - 50;
-  }
-  while (due-- > 0) {
-    brain.step(now);
-    lastTick += 10;
-    steps++;
-  }
+let stepping = false;
+const timer = setInterval(async () => {
+  if (stepping) return;
+  stepping = true;
+  try {
+    const now = performance.now();
+    let due = Math.min(5, Math.floor((now - lastTick) / 10));
+    if (now - lastTick > 60) {
+      lag++;
+      lastTick = now - 50;
+    }
+    while (due-- > 0) {
+      await brain.step(now);
+      lastTick += 10;
+      steps++;
+    }
+  } catch (error) {
+    brain.paused = true;
+    brain.program?.stop(brain.tick, 'GPU engine unavailable');
+    brain.compute = {...brain.compute,error:error.message};
+    clearInterval(timer);
+    console.error(error.message);
+  } finally { stepping = false; }
 }, 5);
 const peers = new Set();
 const pipe = net.createServer((socket) => {
@@ -193,6 +206,7 @@ const httpServer = http.createServer(async (req, res) => {
         send(res, 400, { error: 'Invalid JSON' });
         return;
       }
+      await brain.ready;
       if (url.pathname === '/api/program') {
         if (data.id !== null && (typeof data.id !== 'string' || !programs.has(data.id))) {
           send(res, 400, { error: 'Unknown program' });
@@ -364,6 +378,7 @@ httpServer.listen(port, '127.0.0.1', () =>
 );
 function shutdown() {
   clearInterval(timer);
+  brain.dispose?.();
   for (const socket of peers) socket.destroy();
   if (pipe.listening) pipe.close();
   httpServer.close();
