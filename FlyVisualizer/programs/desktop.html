@@ -1,0 +1,70 @@
+<div class="desktopHeading">
+  <div>
+    <h1>Світ очима мушки</h1>
+    <p class="intro">Оберіть місце на карті й дізнайтеся, що воно для неї означає.</p>
+  </div>
+  <div class="flyConnection">
+    <button id="connectDesktop"></button><strong id="flyStatus">Мушка не під’єднана</strong
+    ><small id="sensorAge">Локальні сенсори</small>
+  </div>
+</div>
+<div class="desktopGrid">
+  <article class="mapExperience">
+    <div class="mapToolbar">
+      <div class="mapLayers" role="group" aria-label="Шари карти">
+        <button data-map-layer="surfaces" aria-pressed="true">Опори</button
+        ><button data-map-layer="vision" aria-pressed="false">Зір</button
+        ><button data-map-layer="motion" aria-pressed="false">Зміни</button>
+      </div>
+      <button id="freezeMap" aria-pressed="false" disabled>Зупинити кадр</button>
+    </div>
+    <div class="mapWorkspace">
+      <div class="mapView">
+        <div class="mapCanvas">
+          <canvas
+            id="desktopMap"
+            width="800"
+            height="450"
+            tabindex="0"
+            aria-label="Інтерактивна карта мушки: клік обирає місце, стрілки перемикають об’єкти"
+            aria-describedby="observationDetail"
+          ></canvas
+          ><span id="mapStatus">Очікування даних</span>
+        </div>
+        <div class="mapLegend">
+          <span>➤ Мушка</span><span class="goalKey">□ Ціль</span><span>Слід — останні 6 секунд</span
+          ><button id="inspectTarget" disabled>Що за ціль?</button>
+        </div>
+      </div>
+      <div class="mapInspector">
+        <div id="perceptionStatus" class="perceptionStatus"></div>
+        <div id="observationCard" class="observationCard">
+          <h2 id="observationTitle" aria-live="polite">Оберіть мушку або опору</h2>
+          <p id="observationDetail">Клікніть місце на карті.</p>
+        </div>
+        <div id="desktopFlows">
+          <div id="flowExplanation" class="flowExplanation"></div>
+          <div id="eventTrail" class="eventTrail"></div>
+        </div>
+      </div>
+    </div>
+  </article>
+  <article class="modelDetails">
+    <details>
+      <summary>Як це працює</summary>
+      <p class="intro">
+        Зір — це карта яскравості 16 × 9. Зміни зображення, курсор і геометрія опор подаються в
+        модель. Низхідна нейронна активність впливає на рух; адаптер задає посадку, повзання й
+        втечу.
+      </p>
+      <p class="fine">
+        Реальна анатомія, умовні фізіологія й сенсорні відповідності. Це не запис роботи живої
+        мушки. Кадри аналізуються локально, без OCR і збереження зображень.
+      </p>
+      <details>
+        <summary>Нейронний вихід</summary>
+        <div id="motors" class="motors"></div>
+      </details>
+    </details>
+  </article>
+</div>
