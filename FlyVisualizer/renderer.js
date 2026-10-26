@@ -53,9 +53,10 @@ export class BrainRenderer {
     this.gl = canvas.getContext('webgl2', {
       alpha: true,
       antialias: true,
+      failIfMajorPerformanceCaveat: true,
       powerPreference: 'high-performance'
     });
-    if (!this.gl) throw Error(t('Потрібен браузер із WebGL2.'));
+    if (!this.gl) throw Error(t('Апаратне прискорення WebGL2 недоступне.'));
     this.onPick = onPick;
     this.rotation = initialRotation();
     this.camera = 3;
@@ -149,6 +150,7 @@ export class BrainRenderer {
       (debug ? gl.getParameter(debug.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)) +
       ' · ' +
       (this.multiDraw ? 'multi-draw' : 'GPU index batches');
+    canvas.dataset.gpu = this.gpuInfo;
     this.bindInput();
     requestAnimationFrame((t) => this.draw(t));
   }

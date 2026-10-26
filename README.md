@@ -1,11 +1,15 @@
 # FlyWire
 
-Windows 10/11 x64; PowerShell 5.1 x64; .NET 4.8; WebGL2. Recommended: 16 GB RAM, 40 GB free. Setup: ~15 GB download, ~24 GB retained.
+Windows 10/11 x64; PowerShell 5.1 x64; .NET 4.8; hardware Direct3D 11 + WebGL2. Building the GPU engine requires installed MSVC C++ Build Tools and Windows SDK (no automatic installation). Recommended: 16 GB RAM, 40 GB free. Setup: ~15 GB download, ~24 GB retained.
 
 ## Run
 
 - `Start-FlyWire.cmd`: setup/build/launch.
 - `Setup-FlyWire.cmd`: setup only; `-Check`: inspect; `-Yes`: approve downloads.
+
+The brain uses a native Direct3D 11 compute shader for synaptic propagation and LIF updates. DXGI selects the highest-performance hardware adapter; there is no software/CPU fallback. `node FlyWire/runtime/server.mjs --cpu` explicitly selects the CPU reference for tests. `powershell -File FlyWire/gpu/Build.ps1` builds the GPU engine; `node tests/gpu-brain.mjs` checks the actual device, reference parity and full graph.
+
+Launch also sets Windows **High performance** GPU preferences for NeuroFly, the default browser, and the running Codex GUI hosting the embedded viewer. Other flags are preserved; no system-wide GPU setting is changed. `powershell -File setup/Gpu.ps1` previews the exact targets; `-Apply` saves them. A full browser/Codex restart may be required for an existing graphics process. WebGL requests high performance and rejects software-performance fallbacks; the OS/browser still controls its actual rendering adapter.
 
 Setup resumes incomplete stages and verifies checksums. Move corrupt archives aside before retrying. Stop the server before preparation. Restricted PowerShell scripts require separate process-only approval; saved policy is unchanged.
 

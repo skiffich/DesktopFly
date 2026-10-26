@@ -21,8 +21,10 @@ brain.subscribe(
   (state) => {
     paused = state.paused;
     const status = document.getElementById('connection');
-    status.textContent = state.paused ? t('ЯДРО НА ПАУЗІ') : t('ЯДРО ПРАЦЮЄ');
-    status.className = 'status live';
+    status.textContent = state.compute?.error ? t('ПОМИЛКА GPU') : state.paused ? t('ЯДРО НА ПАУЗІ')
+      : state.compute ? t('ЯДРО ПРАЦЮЄ · GPU') : t('ЯДРО ПРАЦЮЄ');
+    status.className = state.compute?.error ? 'status error' : 'status live';
+    status.title = state.compute?.error || state.compute?.device || 'CPU';
     document.getElementById('pause').textContent = paused ? t('▷ Продовжити') : t('Ⅱ Пауза');
   },
   () => {

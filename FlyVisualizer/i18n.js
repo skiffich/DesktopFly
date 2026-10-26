@@ -1,5 +1,8 @@
 // Ukrainian source strings are the fallback; English needs no runtime dependency.
 export const english = {
+  'Апаратне прискорення WebGL2 недоступне.': 'WebGL2 hardware acceleration is unavailable.',
+  'ПОМИЛКА GPU': 'GPU ERROR',
+  'ЯДРО ПРАЦЮЄ · GPU': 'CORE RUNNING · GPU',
   'Відгук на імпульс': 'Pulse response',
   'Спостерігаємо…': 'Observing…',
   'Нейрон не спрацював': 'Neuron did not fire',

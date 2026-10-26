@@ -1,11 +1,13 @@
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot '../setup/Setup.ps1') -Check | Out-Null
 $fixture = Get-SetupPath ('tests/launcher space-' + [Guid]::NewGuid().ToString('N'))
-New-Item -ItemType Directory -Path (Join-Path $fixture 'setup'), (Join-Path $fixture 'DesktopFly') | Out-Null
+    New-Item -ItemType Directory -Path (Join-Path $fixture 'setup'), (Join-Path $fixture 'DesktopFly'), (Join-Path $fixture 'FlyWire/gpu') | Out-Null
 try {
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot '../Start-FlyWire.ps1') -Destination $fixture
     Set-Content -LiteralPath (Join-Path $fixture 'node.cmd') -Encoding ASCII -Value '@echo v24.22.1'
     Set-Content -LiteralPath (Join-Path $fixture 'DesktopFly/Build.ps1') -Encoding ASCII -Value '# Build stub: never overwrite the native application.'
+    Set-Content -LiteralPath (Join-Path $fixture 'FlyWire/gpu/Build.ps1') -Encoding ASCII -Value '# GPU build stub.'
+    Set-Content -LiteralPath (Join-Path $fixture 'setup/Gpu.ps1') -Encoding ASCII -Value 'param([switch]$Apply) # GPU preferences stub: no registry writes.'
     Set-Content -LiteralPath (Join-Path $fixture 'setup/Setup.ps1') -Encoding ASCII -Value @'
 param([switch]$Check, [switch]$Yes)
 $ready = Join-Path $PSScriptRoot '../ready'
@@ -23,7 +25,10 @@ if (-not $Check -and -not (Test-Path -LiteralPath $ready)) {
         Stopped=@()
         Fly=$null
     }
-    function Invoke-RestMethod {
+    function Invoke-RestMethod($Uri) {
+        if ($Uri -like '*/api/state') {
+            return [pscustomobject]@{compute=[pscustomobject]@{backend=$(if($fixtureState.Scenario -eq 'cpu'){'CPU'}else{'D3D11'})}}
+        }
         $fixtureState.ManifestCalls++
         if ($fixtureState.Scenario -eq 'new' -and $fixtureState.ManifestCalls -eq 1) {
             throw 'Not started yet'
@@ -61,7 +66,7 @@ if (-not $Check -and -not (Test-Path -LiteralPath $ready)) {
     }
     function Start-Sleep { }
     $expectedCalls = 0
-    foreach ($scenario in @('new', 'existing', 'wrong')) {
+    foreach ($scenario in @('new', 'existing', 'wrong', 'cpu')) {
         $fixtureState.Scenario = $scenario
         $fixtureState.ManifestCalls = $fixtureState.ServerStarts = 0
         $fixtureState.Stopped = @()
@@ -78,7 +83,7 @@ if (-not $Check -and -not (Test-Path -LiteralPath $ready)) {
         if (@(Get-Content -LiteralPath (Join-Path $fixture 'setup-calls')).Count -ne $expectedCalls) {
             throw 'Setup must run once per launch'
         }
-        if ($scenario -eq 'wrong') {
+        if ($scenario -in @('wrong', 'cpu')) {
             if (-not $failed -or $fixtureState.Fly) {
                 throw 'Unexpected server was accepted'
             }

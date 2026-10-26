@@ -4,6 +4,8 @@ $taskRoot = $PSScriptRoot
 $setupScript = Join-Path $taskRoot 'setup\Setup.ps1'
 $status = & $setupScript -Yes:$Yes
 & (Join-Path $taskRoot 'DesktopFly\Build.ps1')
+& (Join-Path $taskRoot 'FlyWire\gpu\Build.ps1')
+& (Join-Path $taskRoot 'setup\Gpu.ps1') -Apply | Out-Null
 $nodePath = $status.Node
 $serverPath = Join-Path $taskRoot 'FlyWire\runtime\server.mjs'
 $serverProcess = $null
@@ -28,6 +30,10 @@ try {
     }
     if (-not $manifest) {
         throw 'Brain server did not become ready'
+    }
+    $state = Invoke-RestMethod 'http://127.0.0.1:4187/api/state' -TimeoutSec 2
+    if ($state.compute.backend -ne 'D3D11' -or $state.compute.error) {
+        throw 'The running FlyWire instance is not a healthy GPU engine. Stop it before launching GPU mode.'
     }
     Start-Process 'http://127.0.0.1:4187'
     $flyProcess = Start-Process -FilePath (Join-Path $taskRoot 'DesktopFly\bin\NeuroFly.exe') -WindowStyle Normal -PassThru
