@@ -1,6 +1,6 @@
 import { Embodiment } from './desktop-behavior.mjs';
 import { retinalMap, retinalCell, retinalReadouts, populationRate } from './retina.mjs';
-import { sampleDesktop, landable, clamp } from './desktop-senses.mjs';
+import { sampleDesktop, landable, sameSurface, clamp } from './desktop-senses.mjs';
 const finite = (value, limit = 1e6) => Number.isFinite(value) && Math.abs(value) <= limit;
 const unitArray = (value) =>
   Array.isArray(value) && value.length === 144 && value.every((v) => finite(v, 1) && v >= 0);
@@ -176,7 +176,7 @@ export class DesktopProgram {
       brain.current[i] += Math.max(0, Math.cos(s.heading - direction)) * .4;
     });
   }
-  goal(brain, curiosity) {
+  goal(brain, curiosity, now) {
     const s = this.lastSensors, b = s.movementBounds;
     const response = i => brain.rates[i] + Math.abs(brain.v[i]);
     const odorRate = populationRate(brain, this.olfactory);
@@ -187,7 +187,10 @@ export class DesktopProgram {
       .map(p => ({...p, y: p.y - 16, surfaceY: p.y}));
     if (curiosity > .05 && (this.sensory.cursorVisible || this.sensory.cursorOdor > .1))
       candidates.push({x: s.cursorX, y: s.cursorY, kind: 'cursor'});
+    const held = this.body.goal;
     const responses = candidates.map(goal => {
+      if (sameSurface(goal, held) && goal.x1 != null)
+        goal.x = clamp(held.x, goal.x1 + 6, goal.x2 - 6);
       const cell = retinalCell(s, {x: goal.x, y: goal.surfaceY ?? goal.y});
       const activity = this.cellActivity[cell] ?? 0;
       const odor = goal.kind === 'cursor' && odorRate > activity;
@@ -198,10 +201,14 @@ export class DesktopProgram {
     for (const candidate of responses) {
       if (candidate.score > highest) { best = candidate; highest = candidate.score; }
     }
-    const held = this.body.goal;
-    const current = held && responses.find(({goal}) => goal.kind === held.kind &&
-      Math.hypot(goal.x - held.x, goal.y - held.y) < 36);
-    if (current && current.score >= highest * .85) best = current;
+    const current = held && responses.filter(({goal}) => sameSurface(goal, held))
+      .sort((a,b) => Math.hypot(a.goal.x-held.x,a.goal.y-held.y) - Math.hypot(b.goal.x-held.x,b.goal.y-held.y))[0];
+    // A competing neural response must remain stronger, rather than win one spike.
+    if (current && best && best !== current && best.score > current.score * 1.4) {
+      if (!sameSurface(best.goal, this.challenger?.goal)) this.challenger = {goal:best.goal, since:now};
+      if (now - this.challenger.since < 700) best = current;
+    } else this.challenger = null;
+    if (current && (!best || highest <= current.score * 1.4)) best = current;
     if (best) {
       const {goal, cell, odor, score} = best;
       const pool = odor ? this.olfactory : this.readouts[cell] || [];
@@ -228,7 +235,7 @@ export class DesktopProgram {
       const escape = fear > .3 && fear > reward * .4;
       const curiosity = escape ? 0 : reward;
       const intent = {
-        goal: this.goal(brain, curiosity), escape, alarmPoint: this.sensory.alarmPoint,
+        goal: this.goal(brain, curiosity, now), escape, alarmPoint: this.sensory.alarmPoint,
         inspect: populationRate(brain, this.gustatory) + populationRate(brain, this.olfactory) >
           (this.motor.left + this.motor.right + this.motor.central) / 3 * 8
       };

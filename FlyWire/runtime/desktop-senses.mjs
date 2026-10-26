@@ -4,6 +4,15 @@ export const landable = (p) => ['bin', 'shelter', 'surface', 'window', 'visual-l
   (p.x2 ?? p.x + 28) - (p.x1 ?? p.x - 28) >= 36 &&
   (p.kind !== 'visual-line' || (p.strength ?? 0) >= .45);
 
+// Match a measured support despite small changes in its detected endpoints.
+export function sameSurface(a, b) {
+  if (!a || !b || a.kind !== b.kind) return false;
+  if (a.x1 == null || b.x1 == null) return Math.hypot(a.x-b.x, a.y-b.y) < 36;
+  const overlap = Math.min(a.x2,b.x2) - Math.max(a.x1,b.x1);
+  return Math.abs((a.surfaceY ?? a.y) - (b.surfaceY ?? b.y)) <= 6 &&
+    overlap >= Math.min(a.x2-a.x1,b.x2-b.x1) * .5;
+}
+
 // Measurements only. No goals, preferences, novelty scores or behavior timers.
 export function sampleDesktop(s) {
   const b = s.movementBounds;

@@ -1,7 +1,6 @@
-import { clamp, landable } from './desktop-senses.mjs';
+import { clamp, landable, sameSurface } from './desktop-senses.mjs';
 const angle = (v) => Math.atan2(Math.sin(v), Math.cos(v));
 const grounded = (mode) => ['idle', 'sniff', 'crawl'].includes(mode);
-const key = (p) => p && [p.kind, Math.round(p.x / 24), Math.round((p.surfaceY ?? p.y) / 12)].join(':');
 
 // Mechanical actuator only: no place scoring, curiosity, rewards or exploration schedule.
 export class Embodiment {
@@ -22,7 +21,7 @@ export class Embodiment {
       mode: 'offline', goal: null, reason: 'Очікування нейронного виходу', neuralActivation: activation
     };
     const b = s.movementBounds;
-    const changed = key(intent.goal) !== key(this.goal);
+    const changed = !sameSurface(intent.goal, this.goal);
     const wasGrounded = grounded(this.mode);
     const previousGoal = this.goal;
     this.goal = intent.goal;
