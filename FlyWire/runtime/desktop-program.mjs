@@ -178,35 +178,36 @@ export class DesktopProgram {
   }
   goal(brain, curiosity) {
     const s = this.lastSensors, b = s.movementBounds;
+    const response = i => brain.rates[i] + Math.abs(brain.v[i]);
+    const odorRate = populationRate(brain, this.olfactory);
     this.readouts.forEach((pool, cell) => {
-      this.cellActivity[cell] = pool.reduce((sum, i) => sum + brain.rates[i] + Math.abs(brain.v[i]), 0) /
-        Math.max(1, pool.length);
+      this.cellActivity[cell] = pool.reduce((sum, i) => sum + response(i), 0) / Math.max(1, pool.length);
     });
     const candidates = s.places.filter(p => landable(p) && p.y - 16 >= b.top && p.y - 16 <= b.bottom)
       .map(p => ({...p, y: p.y - 16, surfaceY: p.y}));
     if (curiosity > .05 && (this.sensory.cursorVisible || this.sensory.cursorOdor > .1))
       candidates.push({x: s.cursorX, y: s.cursorY, kind: 'cursor'});
-    const score = p => {
-      const cell = retinalCell(s, {x: p.x, y: p.surfaceY ?? p.y});
-      const activity = cell >= 0 ? this.cellActivity[cell] : 0;
-      return p.kind === 'cursor' ? Math.max(activity, populationRate(brain, this.olfactory)) * curiosity : activity;
-    };
+    const responses = candidates.map(goal => {
+      const cell = retinalCell(s, {x: goal.x, y: goal.surfaceY ?? goal.y});
+      const activity = this.cellActivity[cell] ?? 0;
+      const odor = goal.kind === 'cursor' && odorRate > activity;
+      const score = goal.kind === 'cursor' ? Math.max(activity, odorRate) * curiosity : activity;
+      return {goal, cell, odor, score};
+    });
     let best = null, highest = .001;
-    for (const p of candidates) {
-      const value = score(p);
-      if (value > highest) { best = p; highest = value; }
+    for (const candidate of responses) {
+      if (candidate.score > highest) { best = candidate; highest = candidate.score; }
     }
     const held = this.body.goal;
-    const current = held && candidates.find(p => p.kind === held.kind &&
-      Math.hypot(p.x - held.x, p.y - held.y) < 36);
-    if (current && score(current) >= highest * .85) best = current;
+    const current = held && responses.find(({goal}) => goal.kind === held.kind &&
+      Math.hypot(goal.x - held.x, goal.y - held.y) < 36);
+    if (current && current.score >= highest * .85) best = current;
     if (best) {
-      const cell = retinalCell(s, {x: best.x, y: best.surfaceY ?? best.y});
-      const odor = best.kind === 'cursor' && populationRate(brain, this.olfactory) > (this.cellActivity[cell] ?? 0);
+      const {goal, cell, odor, score} = best;
       const pool = odor ? this.olfactory : this.readouts[cell] || [];
-      const response = i => brain.rates[i] + (odor ? 0 : Math.abs(brain.v[i]));
-      const neuron = pool.reduce((winner, i) => winner == null || response(i) > response(winner) ? i : winner, null);
-      return {...best, neuralScore: score(best), neuron};
+      const activity = odor ? i => brain.rates[i] : response;
+      const neuron = pool.reduce((winner, i) => winner == null || activity(i) > activity(winner) ? i : winner, null);
+      return {...goal, neuralScore: score, neuron};
     }
     // No selected object: decode bilateral descending activity as a free-flight vector.
     const turn = Math.tanh((this.motor.right - this.motor.left) * 8);
@@ -218,9 +219,7 @@ export class DesktopProgram {
     const sensors = this.lastSensors,
       connected = this.isConnected(now);
     for (const side of ['left', 'right', 'central']) {
-      const pool = this.outputs[side];
-      const instant = pool.reduce((sum, i) => sum + brain.rates[i], 0) / Math.max(1, pool.length);
-      this.motor[side] = instant;
+      this.motor[side] = populationRate(brain, this.outputs[side]);
     }
     if (connected) {
       const reward = Math.tanh(populationRate(brain, this.reward) * .7);

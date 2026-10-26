@@ -80,6 +80,23 @@ export class Brain {
     };
     return {index, start:this.tick};
   }
+  recordExperiment() {
+    const experiment = this.experiment;
+    if (!experiment || experiment.done) return;
+    const sample = (this.tick - experiment.start) % 4 === 0;
+    const record = (index, trace) => {
+      if (sample) trace.push([this.tick, this.v[index] / (1 + this.adaptation[index])]);
+    };
+    if (experiment.sourceTick === null && this.lastSpike[experiment.index] === this.tick)
+      experiment.sourceTick = this.tick;
+    record(experiment.index, experiment.trace);
+    for (const target of experiment.targets) {
+      if (experiment.deliveryTick !== null && target.spikeTick === null && this.lastSpike[target.index] === this.tick)
+        target.spikeTick = this.tick;
+      record(target.index, target.trace);
+    }
+    experiment.done = this.tick >= experiment.end;
+  }
   probe(index) {
     const graph = this.graph;
     if (!Number.isInteger(index) || index < 0 || index >= graph.n) throw Error('Invalid index');
@@ -168,19 +185,7 @@ export class Brain {
     this.fired = fired;
     this.tick++;
 
-    if (experiment && !experiment.done) {
-      if (experiment.sourceTick === null && this.lastSpike[experiment.index] === this.tick)
-        experiment.sourceTick = this.tick;
-      for (const target of experiment.targets) {
-        if (experiment.deliveryTick !== null && target.spikeTick === null && this.lastSpike[target.index] === this.tick)
-          target.spikeTick = this.tick;
-        if ((this.tick - experiment.start) % 4 === 0)
-          target.trace.push([this.tick, this.v[target.index] / (1 + this.adaptation[target.index])]);
-      }
-      if ((this.tick - experiment.start) % 4 === 0)
-        experiment.trace.push([this.tick, this.v[experiment.index] / (1 + this.adaptation[experiment.index])]);
-      experiment.done = this.tick >= experiment.end;
-    }
+    this.recordExperiment();
 
     this.program?.update(this, now);
     this.ms = performance.now() - start;
