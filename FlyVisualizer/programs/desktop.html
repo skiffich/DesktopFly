@@ -50,6 +50,12 @@
     </div>
   </article>
   <article class="modelDetails">
+    <div class="flySignals">
+      <label><span>Цікавість</span><meter id="curiosity" min="0" max="1" value="0"></meter></label>
+      <label><span>Винагорода</span><meter id="reward" min="0" max="1" value="0"></meter></label>
+      <label><span>Небезпека</span><meter id="threat" min="0" max="1" value="0"></meter></label>
+      <p id="neuralEngagement" class="fine"></p>
+    </div>
     <div class="eyePanel">
       <div class="eyeToolbar">
         <h2>Два ока</h2>
@@ -78,6 +84,7 @@
         Реальна анатомія, умовні фізіологія й сенсорні відповідності. Це не запис роботи живої
         мушки. Кадри аналізуються локально, без OCR і збереження зображень.
       </p>
+      <p class="fine">Курсор має умовний запах і модельну винагороду. Непорожній видимий кошик приваблює сильніше; вміст файлів не читається.</p>
       <details>
         <summary>Нейронний вихід</summary>
         <div id="motors" class="motors"></div>

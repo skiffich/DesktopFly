@@ -85,6 +85,10 @@ export class DesktopProgram {
     this.visual = [];
     this.mechanosensory = [];
     this.olfactory = [];
+    this.gustatory = [];
+    this.reward = [];
+    this.aversion = [];
+    this.compass = [];
     this.outputs = { left: [], right: [], central: [] };
     this.lastSensors = null;
     this.sensorTime = -Infinity;
@@ -92,8 +96,12 @@ export class DesktopProgram {
       if (node.group === 'sensory') {
         if (node.class === 'visual') this.visual.push(index);
         if (node.class === 'mechanosensory') this.mechanosensory.push(index);
-        if (['olfactory', 'gustatory'].includes(node.class)) this.olfactory.push(index);
+        if (node.class === 'olfactory') this.olfactory.push(index);
+        if (node.class === 'gustatory') this.gustatory.push(index);
       }
+      if (node.class === 'DAN' && node.type?.startsWith('PAM')) this.reward.push(index);
+      if (node.class === 'DAN' && node.type?.startsWith('PPL1')) this.aversion.push(index);
+      if (node.type === 'EPG') this.compass.push(index);
       if (node.group === 'descending')
         this.outputs[
           node.side === 'left' ? 'left' : node.side === 'right' ? 'right' : 'central'
@@ -143,9 +151,21 @@ export class DesktopProgram {
     const alarm = Math.max(p.threat, p.wallThreat * 0.5);
     for (let k = 0; k < this.mechanosensory.length; k++)
       if ((brain.tick + k) % 11 < 4) brain.current[this.mechanosensory[k]] += alarm * 0.65;
-    if (this.body.mode === 'sniff')
-      for (let k = 0; k < this.olfactory.length; k++)
-        if ((k + brain.tick) % 17 < 4) brain.current[this.olfactory[k]] += 0.8;
+    const sniff = this.body.mode === 'sniff';
+    const odor = Math.max(p.cursorOdor * .6, p.binOdor, sniff ? .35 : 0);
+    const drive = (pool, strength) => {
+      for (const i of pool)
+        if ((i + brain.tick) % 17 < 4) brain.current[i] += strength;
+    };
+    drive(this.olfactory, odor * 1.1);
+    drive(this.gustatory, sniff ? .9 : 0);
+    drive(this.reward, p.reward * .8);
+    drive(this.aversion, alarm * .9);
+    // Annotated EPG cells carry a synthetic heading code into the actual graph.
+    this.compass.forEach((i, k) => {
+      const direction = k / this.compass.length * Math.PI * 2;
+      brain.current[i] += Math.max(0, Math.cos(s.heading - direction)) * .4;
+    });
   }
   update(brain, now) {
     const sensors = this.lastSensors,
@@ -161,6 +181,12 @@ export class DesktopProgram {
         brainTick: brain.tick
       };
     else this.stop(brain.tick, sensors?.paused ? 'Пауза мушки' : undefined);
+    this.engagement = Object.fromEntries(
+      ['visual', 'olfactory', 'gustatory', 'mechanosensory', 'reward', 'aversion', 'compass'].map((name) => {
+        const pool = this[name];
+        return [name, { total: pool.length, active: pool.reduce((sum, i) => sum + (brain.rates[i] > .01 ? 1 : 0), 0) }];
+      })
+    );
   }
   snapshot(now) {
     const s = this.lastSensors;
@@ -168,6 +194,7 @@ export class DesktopProgram {
       outputs: this.motor,
       action: this.action,
       encoding: this.encoding || null,
+      engagement: this.engagement || {},
       behaviorEvents: this.body.events.slice(),
       desktop: s
         ? {

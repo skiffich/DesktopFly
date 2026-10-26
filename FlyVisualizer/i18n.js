@@ -1,5 +1,12 @@
 // Ukrainian source strings are the fallback; English needs no runtime dependency.
 export const english = {
+  'Курсор': 'Cursor',
+  'Цікавість': 'Curiosity',
+  'Винагорода': 'Reward',
+  'Небезпека': 'Danger',
+  'Курсор має умовний запах і модельну винагороду. Непорожній видимий кошик приваблює сильніше; вміст файлів не читається.': 'The cursor has a virtual odor and model reward. A visible nonempty bin is more attractive; file contents are not read.',
+  'Активні входи: зір {0} · нюх {1} · контакт {2} · PAM/PPL1 {3}': 'Active inputs: vision {0} · smell {1} · contact {2} · PAM/PPL1 {3}',
+  'Цікавість: кружляння біля курсора': 'Curiosity: circling the cursor',
   'Два ока': 'Two eyes',
   'Канали зору': 'Visual channels',
   'Світло': 'Light',

@@ -148,6 +148,29 @@ export class Embodiment {
       this.choose(s, now, salience);
       this.event('explore', now);
     }
+    const cursorBearing = angle(Math.atan2(s.cursorY - s.y, s.cursorX - s.x) - s.heading);
+    const cursorVisible = Math.abs(cursorBearing) < 1.8 && cursorDistance < 650 &&
+      s.cursorX >= s.bounds.left && s.cursorX <= s.bounds.right &&
+      s.cursorY >= s.bounds.top && s.cursorY <= s.bounds.bottom;
+    // Cursor odor and reward are engineered signals, not measured fly physiology.
+    const cursorOdor = Math.exp(-cursorDistance / 320);
+    const curiosity = fleeing ? 0 : clamp((cursorVisible ? .7 : 0) + cursorOdor * .5, 0, 1);
+    const reward = curiosity * clamp((cursorDistance - 170) / 100, 0, 1);
+    if (!fleeing && this.mode === 'fly' && curiosity > .4) {
+      const bearing = Math.atan2(s.y - s.cursorY, s.x - s.cursorX) + .35;
+      this.goal = {
+        kind: 'cursor',
+        x: clamp(s.cursorX + Math.cos(bearing) * 250, b.left + 8, b.right - 8),
+        y: clamp(s.cursorY + Math.sin(bearing) * 250, b.top + 8, b.bottom - 8)
+      };
+      this.nextGoal = now + 1200;
+    } else if (!fleeing && this.goal.kind === 'cursor' && curiosity <= .4) {
+      this.choose(s, now, salience);
+    }
+    let binOdor = 0;
+    for (const place of s.places)
+      if (place.kind === 'bin') binOdor = Math.max(binOdor,
+        (place.full === true ? 1 : .2) * Math.exp(-Math.hypot(place.x - s.x, place.y - s.y) / 400));
     let vx = this.goal.x - s.x,
       vy = this.goal.y - s.y,
       distance = Math.hypot(vx, vy);
@@ -190,6 +213,11 @@ export class Embodiment {
     }
     return {
       cursorDistance,
+      cursorVisible,
+      cursorOdor,
+      binOdor,
+      curiosity,
+      reward,
       cursorThreat,
       motionThreat,
       wallThreat,
@@ -297,7 +325,7 @@ export class Embodiment {
       vy = 0;
     }
     const labels = {
-      fly: p.wallThreat > 0.6 ? 'Обхід краю екрана' : 'Політ до наступної опори',
+      fly: p.wallThreat > 0.6 ? 'Обхід краю екрана' : this.goal.kind === 'cursor' ? 'Цікавість: кружляння біля курсора' : 'Політ до наступної опори',
       approach: 'Гальмування й точна посадка',
       takeoff: preparation ? 'Підготовка до зльоту' : 'Зліт із поверхні',
       flee: this.frightCause === 'motion' ? 'Переляк: зміна зображення' : 'Уникнення курсора',

@@ -7,7 +7,8 @@ export const placeName = (kind) =>
     'visual-line': t('Лінія зображення'),
     surface: t('Поверхня'),
     shelter: t('Місце для посадки'),
-    waypoint: t('Точка польоту')
+    waypoint: t('Точка польоту'),
+    cursor: t('Курсор')
   })[kind] || t('Опора');
 let panel;
 let eyeCell = 0;
@@ -475,6 +476,15 @@ export const desktopProgram = {
         );
         updateMap(state);
         drawEyes(frozen || state);
+        const shown = frozen || state;
+        for (const name of ['curiosity', 'reward', 'threat'])
+          $(name).value = shown.desktop.connected ? shown.encoding?.[name] ?? 0 : 0;
+        const groups = shown.engagement || {};
+        $('neuralEngagement').textContent = shown.desktop.connected
+          ? t('Активні входи: зір {0} · нюх {1} · контакт {2} · PAM/PPL1 {3}',
+              groups.visual?.active ?? 0, groups.olfactory?.active ?? 0,
+              groups.gustatory?.active ?? 0, (groups.reward?.active ?? 0) + (groups.aversion?.active ?? 0))
+          : '';
       }
     };
   }
