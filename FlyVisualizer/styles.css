@@ -822,10 +822,10 @@ meter::-webkit-meter-optimum-value {
 }
 #probeSources {
   font-size: 12px;
+  line-height: 1.4;
+  height: 100px;
   margin-top: 12px;
-}
-#probeSources:empty {
-  display: none;
+  overflow: hidden;
 }
 #probeSources small {
   display: block;
@@ -838,7 +838,10 @@ meter::-webkit-meter-optimum-value {
   justify-content: space-between;
   gap: 10px;
   margin-top: 6px;
+  height: 1.4em;
+  white-space: nowrap;
 }
+#probeSources > div > span:last-child { flex-shrink: 0; }
 #probeSources > div > span:first-child {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1132,10 +1135,15 @@ dl {
 }
 .probePanel .sectionHead {
   align-items: flex-start;
+  min-height: 32px;
+  flex-wrap: nowrap;
 }
 #probeState {
   text-align: right;
   max-width: 105px;
+  line-height: 16px;
+  max-height: 32px;
+  overflow: hidden;
 }
 .sceneLabel > span:last-child {
   pointer-events: none;
