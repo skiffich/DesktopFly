@@ -46,7 +46,7 @@ if (-not $Check -and -not (Test-Path -LiteralPath $ready)) {
                 HasExited=$false
             }
         }
-        if ($FilePath -like '*DesktopFly.exe') {
+        if ($FilePath -like '*NeuroFly.exe') {
             $fixtureState.Fly = [pscustomobject]@{
                 Waited=$false
             }

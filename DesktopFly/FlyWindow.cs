@@ -13,6 +13,7 @@ internal sealed class FlyWindow : Form
     private readonly JavaScriptSerializer json = new JavaScriptSerializer();
     private readonly FlySprites sprites;
     private readonly NotifyIcon tray;
+    private readonly Icon flyIcon;
     private readonly ContextMenuStrip menu;
     private readonly Random random = new Random();
     private readonly bool inspection;
@@ -64,9 +65,10 @@ internal sealed class FlyWindow : Form
         inspection = inspect;
         overlayInspection = inspectOverlay;
         sprites = new FlySprites(assetsDirectory);
-        Text = inspect ? "FlyWire DesktopFly - Inspection"
-            : inspectOverlay ? "FlyWire DesktopFly - Overlay inspection"
-                             : "FlyWire DesktopFly";
+        flyIcon = new Icon(Path.Combine(assetsDirectory, "neurofly.ico"));
+        Icon = flyIcon;
+        Text = inspect ? "NeuroFly - Inspection"
+            : inspectOverlay ? "NeuroFly - Overlay inspection" : "NeuroFly";
         FormBorderStyle = inspect ? FormBorderStyle.FixedSingle : FormBorderStyle.None;
         ShowInTaskbar = inspect || inspectOverlay;
         TopMost = true;
@@ -91,8 +93,8 @@ internal sealed class FlyWindow : Form
         tray = new NotifyIcon
         {
             Visible = true,
-            Icon = SystemIcons.Application,
-            Text = "FlyWire DesktopFly | brain controlled",
+            Icon = flyIcon,
+            Text = "NeuroFly | FlyWire brain",
             ContextMenuStrip = menu
         };
         MouseDown += delegate (object sender, MouseEventArgs e)
@@ -105,7 +107,7 @@ internal sealed class FlyWindow : Form
             RenderFrame();
             bool exit = RegisterHotKey(Handle, 1, 0x4006, (uint)Keys.F12),
                  bin = RegisterHotKey(Handle, 2, 0x4006, (uint)Keys.B);
-            tray.ShowBalloonTip(6000, "FlyWire DesktopFly",
+            tray.ShowBalloonTip(6000, "NeuroFly",
                 exit && bin
                     ? "Brain-controlled. Ctrl+Shift+B: bin anchor. Ctrl+Shift+F12: exit. Local luminance and geometry sensors active."
                     : "Use tray menu to exit. Some hotkeys are unavailable.",
@@ -277,6 +279,7 @@ internal sealed class FlyWindow : Form
             tray.Dispose();
             menu.Dispose();
             sprites.Dispose();
+            flyIcon.Dispose();
         }
         base.Dispose(disposing);
     }
@@ -295,7 +298,7 @@ internal sealed class FlyWindow : Form
         catch (Exception error)
         {
             MessageBox.Show(
-                error.Message, "FlyWire DesktopFly", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                error.Message, "NeuroFly", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 }

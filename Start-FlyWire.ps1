@@ -30,7 +30,7 @@ try {
         throw 'Brain server did not become ready'
     }
     Start-Process 'http://127.0.0.1:4187'
-    $flyProcess = Start-Process -FilePath (Join-Path $taskRoot 'DesktopFly\bin\DesktopFly.exe') -WindowStyle Normal -PassThru
+    $flyProcess = Start-Process -FilePath (Join-Path $taskRoot 'DesktopFly\bin\NeuroFly.exe') -WindowStyle Normal -PassThru
     Write-Host 'FlyWire running. Exit fly via Ctrl+Shift+F12 or tray; its brain server then stops.'
     $flyProcess.WaitForExit()
 } finally {

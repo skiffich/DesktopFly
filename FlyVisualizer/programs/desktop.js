@@ -387,7 +387,7 @@ function drawEyes(state) {
 }
 export const desktopProgram = {
   id: 'desktop',
-  label: 'Десктопна мушка',
+  label: 'NeuroFly',
   async mount(root, { control, notice, showNeuron }) {
     const response = await fetch('/programs/desktop.html');
     if (!response.ok) throw Error('Desktop interface: HTTP ' + response.status);

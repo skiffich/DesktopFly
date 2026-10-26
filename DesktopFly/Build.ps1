@@ -4,8 +4,11 @@ $sourceFiles = @('FlyWindow.cs', 'FlySprites.cs', 'FlyAnimation.cs', 'LayeredSpr
     Join-Path $projectRoot $_
 }
 $outputDirectory = Join-Path $projectRoot 'bin'
-$outputFile = Join-Path $outputDirectory 'DesktopFly.exe'
-foreach ($entry in (@($projectRoot, (Join-Path $projectRoot 'assets'), $outputDirectory, $outputFile) + $sourceFiles)) {
+$outputFile = Join-Path $outputDirectory 'NeuroFly.exe'
+$iconFile = Join-Path $projectRoot 'assets/neurofly.ico'
+$iconBuilder = Join-Path $outputDirectory 'IconBuilder.exe'
+$iconSource = Join-Path $projectRoot 'IconBuilder.cs'
+foreach ($entry in (@($projectRoot, (Join-Path $projectRoot 'assets'), $outputDirectory, $outputFile, $iconFile, $iconBuilder, $iconSource) + $sourceFiles)) {
     if ((Test-Path -LiteralPath $entry) -and ((Get-Item -LiteralPath $entry).Attributes -band [IO.FileAttributes]::ReparsePoint)) {
         throw "Reparse point refused: $entry"
     }
@@ -20,7 +23,11 @@ if (-not (Test-Path -LiteralPath $outputDirectory)) {
 }
 $frameworkDirectory = [Runtime.InteropServices.RuntimeEnvironment]::GetRuntimeDirectory()
 $compiler = Join-Path $frameworkDirectory 'csc.exe'
-& $compiler /nologo /codepage:65001 /target:winexe /optimize+ /reference:System.Windows.Forms.dll /reference:System.Drawing.dll /reference:System.Web.Extensions.dll "/reference:$(Join-Path $frameworkDirectory 'WPF\UIAutomationClient.dll')" "/reference:$(Join-Path $frameworkDirectory 'WPF\UIAutomationTypes.dll')" "/reference:$(Join-Path $frameworkDirectory 'WPF\WindowsBase.dll')" "/out:$outputFile" @sourceFiles
+& $compiler /nologo /codepage:65001 /reference:System.Drawing.dll "/out:$iconBuilder" $iconSource (Join-Path $projectRoot 'FlySprites.cs') (Join-Path $projectRoot 'FlyAnimation.cs')
+if ($LASTEXITCODE -ne 0) { throw 'Icon builder compilation failed.' }
+& $iconBuilder (Join-Path $projectRoot 'assets') $iconFile
+if ($LASTEXITCODE -ne 0) { throw 'Icon generation failed.' }
+& $compiler /nologo /codepage:65001 /target:winexe /optimize+ /reference:System.Windows.Forms.dll /reference:System.Drawing.dll /reference:System.Web.Extensions.dll "/win32icon:$iconFile" "/reference:$(Join-Path $frameworkDirectory 'WPF\UIAutomationClient.dll')" "/reference:$(Join-Path $frameworkDirectory 'WPF\UIAutomationTypes.dll')" "/reference:$(Join-Path $frameworkDirectory 'WPF\WindowsBase.dll')" "/out:$outputFile" @sourceFiles
 if ($LASTEXITCODE -ne 0) {
     throw 'Compilation failed.'
 }
