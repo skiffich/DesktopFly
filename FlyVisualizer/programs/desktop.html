@@ -1,11 +1,9 @@
 <div class="desktopHeading">
   <div>
     <h1>Світ очима мушки</h1>
-    <p class="intro">Оберіть місце на карті й дізнайтеся, що воно для неї означає.</p>
   </div>
   <div class="flyConnection">
-    <button id="connectDesktop"></button><strong id="flyStatus">Мушка не під’єднана</strong
-    ><small id="sensorAge">Локальні сенсори</small>
+    <button id="connectDesktop"></button><strong id="flyStatus">Мушка не під’єднана</strong>
   </div>
 </div>
 <div class="desktopGrid">
@@ -32,19 +30,14 @@
           ><span id="mapStatus">Очікування даних</span>
         </div>
         <div class="mapLegend">
-          <span>➤ Мушка</span><span class="goalKey">□ Ціль</span><span>Слід — останні 6 секунд</span
+          <span>➤ Мушка</span><span class="goalKey">□ Ціль</span
           ><span class="cursorKey">⊕ Курсор</span><button id="inspectTarget" disabled>Що за ціль?</button>
         </div>
       </div>
       <div class="mapInspector">
-        <div id="perceptionStatus" class="perceptionStatus"></div>
         <div id="observationCard" class="observationCard">
           <h2 id="observationTitle" aria-live="polite">Оберіть мушку або опору</h2>
-          <p id="observationDetail">Клікніть місце на карті.</p>
-        </div>
-        <div id="desktopFlows">
-          <div id="flowExplanation" class="flowExplanation"></div>
-          <div id="eventTrail" class="eventTrail"></div>
+          <p id="observationDetail"></p>
         </div>
       </div>
     </div>
@@ -52,9 +45,7 @@
   <article class="modelDetails">
     <div class="flySignals">
       <label><span>Цікавість</span><meter id="curiosity" min="0" max="1" value="0"></meter></label>
-      <label><span>Винагорода</span><meter id="reward" min="0" max="1" value="0"></meter></label>
       <label><span>Небезпека</span><meter id="threat" min="0" max="1" value="0"></meter></label>
-      <p id="neuralEngagement" class="fine"></p>
     </div>
     <div class="eyePanel">
       <div class="eyeToolbar">
@@ -69,26 +60,15 @@
         <label>Ліве<canvas id="leftEye" width="160" height="180" tabindex="0" aria-label="Ліве око"></canvas></label>
         <label>Праве<canvas id="rightEye" width="160" height="180" tabindex="0" aria-label="Праве око"></canvas></label>
       </div>
-      <p id="eyeReading" class="fine" aria-live="polite">Оберіть ділянку ока.</p>
+      <p id="eyeReading" class="fine" aria-live="polite"></p>
       <button id="eyeNeuron" disabled>Нейрон у 3D</button>
-      <p class="fine">Ближче вгорі, далі внизу. Поля повертаються разом із мушкою. Просторовий адаптер, не точна ретинотопія.</p>
     </div>
     <details>
-      <summary>Як це працює</summary>
-      <p class="intro">
-        Зір — два поля 8 × 9 з каналами ON/OFF. Зміни зображення, курсор і геометрія опор подаються в
-        модель. Низхідна нейронна активність впливає на рух; адаптер задає посадку, повзання й
-        втечу.
-      </p>
+      <summary>Про модель</summary>
       <p class="fine">
-        Реальна анатомія, умовні фізіологія й сенсорні відповідності. Це не запис роботи живої
-        мушки. Кадри аналізуються локально, без OCR і збереження зображень.
+        Два поля 8 × 9: близьке вгорі, далеке внизу. ON/OFF — поява й зникнення світла.
+        Сенсорні відповідності, запах і винагорода модельні. Кадри обробляються локально без збереження.
       </p>
-      <p class="fine">Курсор має умовний запах і модельну винагороду. Непорожній видимий кошик приваблює сильніше; вміст файлів не читається.</p>
-      <details>
-        <summary>Нейронний вихід</summary>
-        <div id="motors" class="motors"></div>
-      </details>
     </details>
   </article>
 </div>

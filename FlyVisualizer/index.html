@@ -28,7 +28,6 @@
     </header>
     <main id="brainPage" data-panel="brain" role="tabpanel" aria-labelledby="brainTab">
       <aside class="left">
-        <h1>Знайти нейрон</h1>
         <section>
           <label class="search"
             >⌕
@@ -43,55 +42,6 @@
           </select>
           <div id="results" class="results"></div>
         </section>
-        <details class="settings">
-          <summary>Вигляд і дані</summary>
-          <div class="metrics">
-            <div><strong id="neurons">—</strong><span>нейронів</span></div>
-            <div><strong id="synapses">—</strong><span>синапсів</span></div>
-            <div hidden><strong id="edges">—</strong></div>
-          </div>
-          <label
-            >Видимість анатомії<input
-              id="anatomyOpacity"
-              type="range"
-              min=".002"
-              max=".06"
-              step=".001"
-              value=".009" /></label
-          ><label
-            >Тривалість хвилі, с<input
-              id="waveDuration"
-              type="range"
-              min=".4"
-              max="2.5"
-              step=".1"
-              value="1.15"
-          /></label>
-          <div class="diagnostics">
-            <span id="fps"></span><span id="simTime"></span><span id="timing"></span>
-          </div>
-          <p id="gpuStatus" class="fine"></p>
-          <p id="anatomyStatus" class="fine">Завантаження анатомії…</p>
-          <p class="fine">
-            Зум поступово відкриває детальні гілки. Хвилі показані сповільнено; їхня швидкість
-            умовна.
-          </p>
-          <details>
-            <summary>Групи нейронів</summary>
-            <div id="legend" class="legend"></div>
-          </details>
-          <p class="fine">
-            FAFB v783 · модель LIF, крок 10 мс. Параметри й сенсорні адаптери умовні. Анатомія не
-            визначає функцію кожного зв’язку.
-          </p>
-          <details>
-            <summary>Керування</summary>
-            <p class="fine">
-              Shift або ПКМ — перенос · F — наблизити нейрон · Home — увесь мозок · Esc — зняти
-              вибір.
-            </p>
-          </details>
-        </details>
       </aside>
       <section class="stage">
         <div id="sceneLoading" role="status">Завантаження 3D-мозку…</div>
@@ -115,8 +65,7 @@
           Увесь мозок ↗
         </button>
         <div class="stageFooter">
-          <span>Тягніть — обертання · Колесо — наближення</span
-          ><span class="modelNote">Анатомія реальна · активність моделі</span>
+          <span class="modelNote">Анатомія реальна · активність моделі</span>
         </div>
         <div id="causalPanel" class="causalPanel">
           <div class="eyebrow">Активність груп · Гц моделі</div>
@@ -136,9 +85,9 @@
       <aside class="right">
         <section>
           <div class="sectionHead">
-            <span class="eyebrow">НЕЙРОН</span
-            ><button
+            <button
               id="clearNeuron"
+              hidden
               disabled
               title="Зняти вибір · Escape"
               aria-label="Зняти вибір нейрона"
@@ -147,9 +96,6 @@
             </button>
           </div>
           <h2 id="neuronName">Виберіть нейрон</h2>
-          <p id="emptyInspector" class="emptyInspector">
-            Клікніть відросток у мозку або знайдіть нейрон за назвою.
-          </p>
           <div id="selectedContent" hidden>
             <div id="neuronTag" class="neuronTag"></div>
             <div class="neuronActions">
@@ -160,11 +106,11 @@
             </div>
             <section id="probePanel" class="probePanel">
               <div class="sectionHead">
-                <h3>Що відбувається</h3>
+                <h3>Збудження</h3>
                 <span id="probeState"></span>
               </div>
               <div class="potentialCaption">
-                <span>Збудження</span><span id="potentialValue">0% порогу</span>
+                <span id="potentialValue">0% порогу</span>
               </div>
               <meter
                 id="potential"
@@ -173,7 +119,6 @@
                 value="0"
                 aria-label="Збудження відносно порогу імпульсу"
               ></meter>
-              <p id="probeMeaning"></p>
               <div id="probeSources"></div>
             </section>
             <h3 id="connectionHeading">Куди передається сигнал</h3>
@@ -185,11 +130,8 @@
             <div id="connections" class="connectionList"></div>
             <details>
               <summary>Дані нейрона</summary>
-              <span id="selectedIndex" class="fine"></span>
               <div id="neuronId" class="mono"></div>
               <dl id="neuronFacts"></dl>
-              <p id="probe" class="fine"></p>
-              <div id="explanation" class="explanation"></div>
               <a id="codexLink" target="_blank" rel="noreferrer" hidden>У FlyWire Codex ↗</a>
             </details>
           </div>

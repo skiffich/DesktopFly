@@ -1,5 +1,8 @@
 // Ukrainian source strings are the fallback; English needs no runtime dependency.
 export const english = {
+  'Про модель': 'About the model',
+  'Два поля 8 × 9: близьке вгорі, далеке внизу. ON/OFF — поява й зникнення світла. Сенсорні відповідності, запах і винагорода модельні. Кадри обробляються локально без збереження.': 'Two 8 × 9 fields: near at the top, far at the bottom. ON/OFF shows light onset and offset. Sensory mapping, smell and reward are simulated. Frames are processed locally without storage.',
+  '{0}% · {1} нейронів': '{0}% · {1} neurons',
   '⊕ Курсор': '⊕ Cursor',
   'Курсор': 'Cursor',
   'Цікавість': 'Curiosity',

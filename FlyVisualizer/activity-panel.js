@@ -1,4 +1,4 @@
-import { t, getLanguage } from './i18n.js';
+import { t } from './i18n.js';
 import { PALETTE } from './renderer.js';
 import { strongestFlow } from './neural-labels.js';
 const $ = (id) => document.getElementById(id);
@@ -24,7 +24,7 @@ export function updateProbe(probe) {
   $('potentialValue').textContent = percentage;
   $('probeState').textContent = info.label;
   $('probeState').dataset.fired = probe.fired;
-  $('probeMeaning').textContent = info.meaning;
+  $('probeState').title = info.meaning;
   $('probeSources').replaceChildren(
     ...probe.contributions.slice(0, 3).map((contribution) => {
       const row = document.createElement('div');
@@ -42,27 +42,17 @@ export function updateProbe(probe) {
     note.textContent = t('Недавні пресинаптичні внески');
     $('probeSources').prepend(note);
   }
-  $('probe').textContent = t(
-    'V {0} / поріг {1} · струм {2} · крок {3}',
-    probe.potential.toFixed(2),
-    probe.threshold.toFixed(2),
-    probe.current.toFixed(2),
-    probe.tick
-  );
 }
 const names = ['sensory', 'optic', 'central', 'descending'];
 
 export function installActivityPanel(renderer, data) {
   const mode = $('viewMode');
   mode.onchange = () => (renderer.settings.mode = mode.value);
-  $('anatomyOpacity').oninput = () =>
-    (renderer.settings.anatomyOpacity = +$('anatomyOpacity').value);
-  $('waveDuration').oninput = () => (renderer.waveDuration = +$('waveDuration').value);
   for (const name of names)
     $('rate-' + name).style.color = PALETTE[Math.max(0, data.groups.indexOf(name))];
 }
 
-export function updateActivityPanel(state, renderer) {
+export function updateActivityPanel(state) {
   const rates = Object.fromEntries(
     (state.groups || []).map((group) => [group.name, group.meanRate * 8])
   );
@@ -77,17 +67,6 @@ export function updateActivityPanel(state, renderer) {
     : flowLabel
       ? t('Найсильніший потік: ') + flowLabel
       : t('Немає помітного потоку між групами');
-  $('sceneMessage').textContent =
-    renderer.settings.mode === 'circuit'
-      ? renderer.selected < 0
-        ? t('Виберіть нейрон для перегляду кола')
-        : t('Нейронне коло · відростки та синапси')
-      : renderer.scale / renderer.baseScale < 0.45
-        ? t('Деталізація поблизу · ') + (renderer.autoArbors?.length || 0) + t(' нейронів')
-        : t('Увесь мозок · наблизьте, щоб побачити гілки');
-  const active = renderer.recentCount || 0;
-  $('fps').textContent =
-    renderer.fps + ' FPS · ' + active.toLocaleString(getLanguage()) + t(' недавніх');
   drawTrace();
 }
 

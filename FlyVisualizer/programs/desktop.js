@@ -1,5 +1,4 @@
 import { t } from '../i18n.js';
-import { strongestFlow } from '../neural-labels.js';
 export const placeName = (kind) =>
   ({
     bin: t('Кошик'),
@@ -210,21 +209,11 @@ function draw() {
     canvas = $('desktopMap'),
     ctx = canvas.getContext('2d');
   $('freezeMap').disabled = !frozen && !d.connected;
-  const encoding = state.encoding;
-  $('perceptionStatus').textContent = encoding
-    ? t(
-        'Курсор {0}% · зміни {1}%',
-        Math.round(encoding.cursorThreat * 100),
-        Math.round(encoding.motionThreat * 100)
-      )
-    : '';
-  $('desktopFlows').hidden = !!frozen;
   const badge = $('mapStatus');
   badge.textContent = frozen
     ? t('Кадр зупинено · мушка рухається далі')
-    : d.connected
-      ? t('Наживо')
-      : t('Немає сенсорного потоку');
+    : '';
+  badge.hidden = !frozen;
   badge.dataset.frozen = !!frozen;
   $('inspectTarget').disabled = !d.connected || !state.action.goal;
   if (!d.connected || !d.bounds) {
@@ -364,17 +353,6 @@ function draw() {
     $('observationDetail').textContent = info.detail;
 }
 
-const eventLabels = {
-  motion: 'Зміна зображення',
-  cursor: 'Курсор поруч',
-  wall: 'Край екрана',
-  land: 'Посадка',
-  sniff: 'Умовний нюх',
-  crawl: 'Повзання',
-  takeoff: 'Зліт',
-  explore: 'Дослідження'
-};
-
 function drawEyes(state) {
   const d = state?.desktop, channel = $('eyeMode').value;
   const values = d?.connected ? d[channel] : null;
@@ -402,9 +380,7 @@ function drawEyes(state) {
   const pool = d?.connected ? d.retinalCells?.[eyeCell] : null;
   $('eyeNeuron').disabled = !pool?.neurons.length;
   $('eyeReading').textContent = values
-    ? t('Світло {0}% · ON {1}% · OFF {2}% · входів {3}',
-        Math.round((d.eyes?.[eyeCell] ?? 0) * 100), Math.round((d.lightOn?.[eyeCell] ?? 0) * 100),
-        Math.round((d.lightOff?.[eyeCell] ?? 0) * 100), pool?.count ?? 0)
+    ? t('{0}% · {1} нейронів', Math.round(values[eyeCell] * 100), pool?.count ?? 0)
     : t('Очікування даних');
 }
 export const desktopProgram = {
@@ -472,41 +448,11 @@ export const desktopProgram = {
               ? t('Мушка на паузі')
               : t('Мушка під’єднана')
           : t('Мушка не під’єднана');
-        $('sensorAge').textContent = desktop.connected
-          ? t('Локальні сенсори')
-          : t('Запустіть Start-FlyWire.cmd');
-        $('motors').replaceChildren(
-          ...Object.entries(state.outputs).map(([side, value]) => {
-            const span = document.createElement('span');
-            span.textContent = side.toUpperCase() + ' ' + value.toFixed(2);
-            return span;
-          })
-        );
-        const flowLabel = strongestFlow(state);
-        $('flowExplanation').textContent = flowLabel
-          ? t('Потік моделі: ') + flowLabel
-          : t('Очікування сенсорного входу');
-        $('eventTrail').replaceChildren(
-          ...(state.behaviorEvents || [])
-            .filter((event) => (state.monotonicMs ?? event.time) - event.time < 15000)
-            .slice(-4)
-            .map((event) => {
-              const item = document.createElement('span');
-              item.textContent = t(eventLabels[event.kind] || event.kind);
-              return item;
-            })
-        );
         updateMap(state);
         drawEyes(frozen || state);
         const shown = frozen || state;
-        for (const name of ['curiosity', 'reward', 'threat'])
+        for (const name of ['curiosity', 'threat'])
           $(name).value = shown.desktop.connected ? shown.encoding?.[name] ?? 0 : 0;
-        const groups = shown.engagement || {};
-        $('neuralEngagement').textContent = shown.desktop.connected
-          ? t('Активні входи: зір {0} · нюх {1} · контакт {2} · PAM/PPL1 {3}',
-              groups.visual?.active ?? 0, groups.olfactory?.active ?? 0,
-              groups.gustatory?.active ?? 0, (groups.reward?.active ?? 0) + (groups.aversion?.active ?? 0))
-          : '';
       }
     };
   }

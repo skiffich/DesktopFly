@@ -3,7 +3,7 @@ import { t, getLanguage } from './i18n.js';
 import { installActivityPanel, updateActivityPanel, updateProbe } from './activity-panel.js';
 import { installDetailLoader } from './detail-loader.js';
 import { loadCircuit } from './circuit.js';
-import { BrainRenderer, PALETTE } from './renderer.js';
+import { BrainRenderer } from './renderer.js';
 import { json, binary, control } from './brain-client.js';
 const $ = (id) => document.getElementById(id);
 let renderer,
@@ -54,8 +54,7 @@ function refreshCircuit() {
 }
 function showInspector(visible) {
   for (const id of ['stimulate', 'focusNeuron', 'clearNeuron']) $(id).disabled = !visible;
-  for (const id of ['selectedContent', 'selectionPeek', 'codexLink']) $(id).hidden = !visible;
-  $('emptyInspector').hidden = visible;
+  for (const id of ['selectedContent', 'selectionPeek', 'codexLink', 'clearNeuron']) $(id).hidden = !visible;
   $('viewMode').querySelector('[value=circuit]').disabled = !visible;
   document.querySelector('.stage').classList.toggle('has-selection', visible);
 }
@@ -65,17 +64,14 @@ function clearSelection() {
   selected = null;
   renderer.clearSelection();
   $('viewMode').value = renderer.settings.mode;
-  $('selectedIndex').textContent = '—';
   $('neuronName').textContent = t('Виберіть нейрон');
   $('neuronId').textContent = t('Клік у мозку або пошук за типом / Root ID');
-  for (const id of ['contactStatus', 'neuronFacts', 'connections', 'probe'])
+  for (const id of ['contactStatus', 'neuronFacts', 'connections'])
     $(id).replaceChildren();
-  $('explanation').textContent = t('Реальна анатомія та зв’язки. Активність генерує модель.');
 }
 function showSelection(node) {
   showInspector(true);
   $('probeState').textContent = t('Оновлення…');
-  $('probeMeaning').textContent = '';
   $('probeSources').replaceChildren();
   $('potential').value = 0;
   $('potentialValue').textContent = t('0% порогу');
@@ -86,7 +82,6 @@ function showSelection(node) {
     groupLabel(node.group) +
     ' · ' +
     (node.side === 'left' ? t('ліва півкуля') : node.side === 'right' ? t('права півкуля') : '');
-  $('selectedIndex').textContent = '#' + node.index;
   $('neuronName').textContent = node.type || node.class || t('Нейрон');
   $('neuronId').textContent = node.id;
 
@@ -95,13 +90,10 @@ function showSelection(node) {
     encodeURIComponent(node.id) +
     '&data_version=783';
   const facts = {
-    'Група': node.group,
     'Клас': node.class || '—',
-    'Півкуля': node.side || t('не визначена'),
     'Медіатор': node.nt || t('невідомий'),
     'Вхідних записів': node.incomingCount,
-    'Вихідних записів': node.outgoingCount,
-    'Anchor, µm': node.position.map((value) => (value / 1000).toFixed(1)).join(' / ')
+    'Вихідних записів': node.outgoingCount
   };
   $('neuronFacts').replaceChildren(
     ...Object.entries(facts).flatMap(([key, value]) => {
@@ -111,12 +103,6 @@ function showSelection(node) {
       description.textContent = value;
       return [label, description];
     })
-  );
-  $('explanation').textContent = t(
-    'Вихідних записів: {0}; вхідних: {1}. Більше синапсів — більший внесок у моделі. {2}Анатомія не визначає функцію кожного зв’язку.',
-    node.outgoingCount,
-    node.incomingCount,
-    node.nt === 'gaba' || node.nt === 'glutamate' ? t('Гальмівний знак — припущення моделі. ') : ''
   );
   listConnections();
 }
@@ -185,11 +171,10 @@ async function search() {
 async function updateState(next, spikes) {
   try {
     state = next;
+    $('sceneMessage').textContent = '';
     renderer.setSpikeTimes(new Int32Array(spikes), state);
     $('spikes').textContent = state.spikes.toLocaleString(getLanguage());
-    $('simTime').textContent = (state.simulatedMs / 1000).toFixed(1) + ' s model';
-    $('timing').textContent = state.stepMs.toFixed(1) + t(' ms / крок');
-    updateActivityPanel(state, renderer);
+    updateActivityPanel(state);
     updateDetail();
     if (selected) {
       const requestedIndex = selected.index,
@@ -220,36 +205,22 @@ async function main() {
   installActivityPanel(renderer, manifest);
   showInspector(false);
   $('viewMode').querySelector('[value=circuit]').disabled = true;
-  $('gpuStatus').textContent = renderer.gpuDescription;
-  for (const id of ['neurons', 'synapses', 'edges'])
-    $(id).textContent = manifest[id].toLocaleString(getLanguage());
-  $('sceneMessage').textContent = t('Повний FAFB v783 · усі нейрони в симуляції');
-  for (const [i, group] of manifest.groups.entries()) {
+  $('sceneMessage').textContent = '';
+  for (const group of manifest.groups) {
     const option = document.createElement('option');
     option.value = group;
     option.textContent = groupLabel(group);
     $('group').append(option);
-    const label = document.createElement('span'),
-      swatch = document.createElement('i');
-    swatch.style.background = PALETTE[i % 16];
-    label.append(swatch, document.createTextNode(groupLabel(group)));
-    $('legend').append(label);
   }
   window.addEventListener('flywire-languagechange', () => {
     for (const option of $('group').options)
       option.textContent = option.value ? groupLabel(option.value) : t('Усі групи');
-    for (const [index, label] of [...$('legend').children].entries())
-      label.lastChild.nodeValue = groupLabel(manifest.groups[index]);
-    $('gpuStatus').textContent = renderer.gpuDescription;
-    $('neurons').textContent = manifest.neurons.toLocaleString(getLanguage());
-    $('synapses').textContent = manifest.synapses.toLocaleString(getLanguage());
-    $('edges').textContent = manifest.edges.toLocaleString(getLanguage());
     if (selected) {
       showSelection(selected);
       refreshCircuit();
     }
     if (state) {
-      updateActivityPanel(state, renderer);
+      updateActivityPanel(state);
     }
     search();
   });
@@ -312,7 +283,6 @@ async function main() {
     $('sceneMessage').textContent = t('Немає зв’язку з моделлю · перевірте локальний сервер');
   });
   if (manifest.morphology) {
-    $('anatomyStatus').textContent = t('Завантаження скелетів усіх нейронів…');
     try {
       const [geometry, owners, paths] = await Promise.all([
         binary('/data/morphology.bin'),
@@ -325,13 +295,12 @@ async function main() {
         new Float32Array(paths)
       );
       $('sceneLoading').hidden = true;
-      $('anatomyStatus').textContent = t('Реальні відростки всього мозку · оглядовий LOD');
     } catch (error) {
-      $('anatomyStatus').textContent = t('Морфологія недоступна: ') + error.message;
+      notice(t('Морфологія недоступна: ') + error.message);
       $('sceneLoading').textContent = t('Не вдалося завантажити 3D-структуру');
     }
   } else
-    $('anatomyStatus').textContent = t(
+    $('sceneLoading').textContent = t(
       'Наразі реальні anchor-точки; архів морфології ще готується.'
     );
 }
