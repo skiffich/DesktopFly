@@ -5,6 +5,7 @@ using System.Drawing.Drawing2D;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using System.Windows.Automation;
+using System.Text;
 
 internal sealed class Place
 {
@@ -14,6 +15,7 @@ internal sealed class Place
     public double? x1 { get; set; }
     public double? x2 { get; set; }
     public double? strength { get; set; }
+    public bool? full { get; set; }
 }
 internal sealed class DesktopScene
 {
@@ -34,6 +36,32 @@ internal sealed class DesktopScene
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     private static extern IntPtr FindWindowEx(
         IntPtr parent, IntPtr after, string className, string title);
+    [DllImport("user32.dll")] private static extern bool IsIconic(IntPtr window);
+    [DllImport("user32.dll", CharSet=CharSet.Unicode)] private static extern int GetClassName(IntPtr window, StringBuilder name, int count);
+    [DllImport("dwmapi.dll")] private static extern int DwmGetWindowAttribute(IntPtr window, int attribute, out int value, int size);
+    [StructLayout(LayoutKind.Sequential)] private struct BinInfo { public uint size; public long bytes, items; }
+    [DllImport("shell32.dll", CharSet=CharSet.Unicode)] private static extern int SHQueryRecycleBin(string root, ref BinInfo info);
+    private Rectangle binArea;
+    internal static bool IsUncovered(Rectangle target, IEnumerable<Rectangle> windows) {
+        if(target.IsEmpty)return false;
+        foreach(Rectangle window in windows)if(window.IntersectsWith(target))return false;
+        return true;
+    }
+    private static bool BinVisible(Rectangle target, IntPtr ownWindow) {
+        var covers=new List<Rectangle>();
+        EnumWindows(delegate(IntPtr window,IntPtr unused){
+            if(window==ownWindow||!IsWindowVisible(window)||IsIconic(window))return true;
+            int cloaked;if(DwmGetWindowAttribute(window,14,out cloaked,4)==0&&cloaked!=0)return true;
+            var name=new StringBuilder(128);GetClassName(window,name,name.Capacity);
+            if(name.ToString()=="Progman"||name.ToString()=="WorkerW")return true;
+            NativeRect r;if(GetWindowRect(window,out r))covers.Add(Rectangle.FromLTRB(r.Left,r.Top,r.Right,r.Bottom));return true;
+        },IntPtr.Zero);
+        return IsUncovered(target,covers);
+    }
+    internal static bool? BinFull() {
+        BinInfo info=new BinInfo {size=(uint)Marshal.SizeOf(typeof(BinInfo))};
+        return SHQueryRecycleBin(null,ref info)==0&&info.items>=0?(bool?)(info.items>0):null;
+    }
     private DateTime lastCapture = DateTime.MinValue, lastPlaces = DateTime.MinValue;
     private readonly ScreenPerception vision = new ScreenPerception();
     private List<Place> places = new List<Place>();
@@ -112,17 +140,12 @@ internal sealed class DesktopScene
                 }
                 return true;
             }, IntPtr.Zero);
-            Point? bin = BinOverride ?? LocateBin();
-            if (bin.HasValue && bounds.Contains(bin.Value))
-                found.Add(new Place
-                {
-                    x = bin.Value.X,
-                    y = bin.Value.Y,
-                    x1 = Math.Max(bounds.Left, bin.Value.X - 28),
-                    x2 = Math.Min(bounds.Right, bin.Value.X + 28),
-                    kind = "bin",
-                    strength = 1
-                });
+            Rectangle? detected=LocateBin();
+            binArea=BinOverride.HasValue?new Rectangle(BinOverride.Value.X-28,BinOverride.Value.Y-8,56,56):detected.GetValueOrDefault();
+            if(!binArea.IsEmpty&&bounds.Contains(binArea)&&BinVisible(binArea,ownWindow)) {
+                bool? full=BinFull();
+                found.Add(new Place {x=binArea.Left+binArea.Width/2,y=binArea.Top+8,x1=Math.Max(bounds.Left,binArea.Left),x2=Math.Min(bounds.Right,binArea.Right),kind="bin",strength=full==true?1:.55,full=full});
+            }
             geometryPlaces = found;
         }
         if ((now - lastCapture).TotalMilliseconds < 200)
@@ -142,6 +165,7 @@ internal sealed class DesktopScene
                 tiny.DrawImage(capture, new Rectangle(0, 0, 320, 180));
                 vision.Analyze(thumbnail, bounds, own);
                 List<Place> combined = new List<Place>(geometryPlaces);
+                if(!binArea.IsEmpty&&!BinVisible(binArea,ownWindow))combined.RemoveAll(p=>p.kind=="bin");
                 combined.AddRange(vision.Surfaces);
                 if (combined.Count > 100)
                     combined.RemoveRange(100, combined.Count - 100);
@@ -156,7 +180,7 @@ internal sealed class DesktopScene
         }
     }
 
-    private static Point? LocateBin()
+    private static Rectangle? LocateBin()
     {
         // Only desktop icon labels are compared locally. No window titles or labels leave this
         // method.
@@ -186,8 +210,8 @@ internal sealed class DesktopScene
                 {
                     System.Windows.Rect rectangle = icon.Current.BoundingRectangle;
                     if (!rectangle.IsEmpty)
-                        return new Point(
-                            (int)(rectangle.Left + rectangle.Width / 2), (int)rectangle.Top + 8);
+                        return new Rectangle((int)rectangle.Left,(int)rectangle.Top,
+                            (int)rectangle.Width,(int)rectangle.Height);
                 }
             }
         }
@@ -209,3 +233,4 @@ internal sealed class DesktopScene
         return null;
     }
 }
+

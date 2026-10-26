@@ -51,6 +51,7 @@ export function validateSensors(value) {
         throw Error('Invalid surface confidence');
       result.strength = place.strength;
     }
+    if(place.full!=null){if(typeof place.full!=='boolean')throw Error('Invalid bin state');result.full=place.full;}
     return result;
   });
   return {

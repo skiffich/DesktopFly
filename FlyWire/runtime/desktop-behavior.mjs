@@ -61,7 +61,7 @@ export class Embodiment {
         value =
           2 / (1 + visits) +
           Math.tanh(salience(p) * 0.3) * 0.7 +
-          (p.kind === 'bin' ? 0.3 : p.kind === 'visual-line' ? 0.3 : 0) +
+          (p.kind === 'bin' ? (p.full===true?1:.15) : p.kind === 'visual-line' ? 0.3 : 0) +
           Math.min(d / 600, 0.8) -
           danger * 4 +
           (p.strength || 0) * 0.3 -
@@ -87,6 +87,7 @@ export class Embodiment {
     this.event('takeoff', now);
   }
   perceive(s, now, salience = () => 0) {
+    if(this.goal?.kind==='bin'&&!s.places.some(p=>p.kind==='bin'&&Math.hypot(p.x-this.goal.x,p.y-this.goal.surfaceY)<80)){this.airborneUntil=now+1400;this.choose(s,now,salience);this.event('takeoff',now);}
     if (GROUNDED.has(this.mode) && this.goal) {
       const support = s.places.find(
         (p) =>

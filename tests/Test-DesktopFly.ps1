@@ -3,6 +3,7 @@ $outputDirectory = Join-Path $PSScriptRoot 'bin'
 $desktopDirectory = Join-Path $PSScriptRoot '../DesktopFly'
 $compiler = Join-Path ([Runtime.InteropServices.RuntimeEnvironment]::GetRuntimeDirectory()) 'csc.exe'
 $suites = @(
+@{Name='DesktopSceneTests';Sources=@('DesktopScene.cs','ScreenPerception.cs');Arguments=@()},
 @{
     Name = 'FlyAnimationTests'
     Sources = @('FlySprites.cs', 'FlyAnimation.cs', 'BrainBridge.cs')
@@ -27,7 +28,7 @@ foreach ($suite in $suites) {
     $sources = @((Join-Path $PSScriptRoot ($suite.Name + '.cs'))) + @($suite.Sources | ForEach-Object {
         Join-Path $desktopDirectory $_
     })
-    & $compiler /nologo /codepage:65001 /reference:System.Drawing.dll /reference:System.Web.Extensions.dll "/out:$outputFile" @sources
+    & $compiler /nologo /codepage:65001 /reference:System.Drawing.dll /reference:System.Web.Extensions.dll /reference:System.Windows.Forms.dll "/reference:$([Runtime.InteropServices.RuntimeEnvironment]::GetRuntimeDirectory())WPF/UIAutomationClient.dll" "/reference:$([Runtime.InteropServices.RuntimeEnvironment]::GetRuntimeDirectory())WPF/UIAutomationTypes.dll" "/reference:$([Runtime.InteropServices.RuntimeEnvironment]::GetRuntimeDirectory())WPF/WindowsBase.dll" "/out:$outputFile" @sources
     if ($LASTEXITCODE -ne 0) {
         throw "Compilation failed: $($suite.Name)"
     }

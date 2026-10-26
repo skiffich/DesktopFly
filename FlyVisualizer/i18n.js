@@ -1,5 +1,8 @@
 // Ukrainian source strings are the fallback; English needs no runtime dependency.
 export const english = {
+  'Кошик непорожній: сильніше умовне джерело запаху.':'Nonempty bin: a stronger virtual odor source.',
+  'Кошик порожній: слабкий умовний запах.':'Empty bin: a weak virtual odor.',
+  'Заповненість кошика невідома.':'Bin fullness is unknown.',
   'Під’єднати програму': 'Connect program',
   'Від’єднати програму': 'Disconnect program',
   'Мова': 'Language',
