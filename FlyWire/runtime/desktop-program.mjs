@@ -220,7 +220,7 @@ export class DesktopProgram {
     for (const side of ['left', 'right', 'central']) {
       const pool = this.outputs[side];
       const instant = pool.reduce((sum, i) => sum + brain.rates[i], 0) / Math.max(1, pool.length);
-      this.motor[side] = pool.length ? this.motor[side] * 0.95 + instant * 0.05 : 0;
+      this.motor[side] = instant;
     }
     if (connected) {
       const reward = Math.tanh(populationRate(brain, this.reward) * .7);
@@ -239,12 +239,6 @@ export class DesktopProgram {
       };
       this.encoding = {...this.sensory, reward, curiosity, threat: fear, fleeing: escape, mode: this.action.mode};
     } else this.stop(brain.tick, sensors?.paused ? 'Пауза мушки' : undefined);
-    this.engagement = Object.fromEntries(
-      ['visual', 'olfactory', 'gustatory', 'mechanosensory', 'reward', 'aversion', 'compass'].map((name) => {
-        const pool = this[name];
-        return [name, { total: pool.length, active: pool.reduce((sum, i) => sum + (brain.rates[i] > .01 ? 1 : 0), 0) }];
-      })
-    );
   }
   snapshot(now) {
     const s = this.lastSensors;
@@ -252,7 +246,6 @@ export class DesktopProgram {
       outputs: this.motor,
       action: this.action,
       encoding: this.encoding || null,
-      engagement: this.engagement || {},
       desktop: s
         ? {
             connected: now - this.sensorTime < 1000,

@@ -32,9 +32,10 @@ All ignored by Git. Existing Node 22+ is reused. Python handles downloads; NumPy
 Respawn: 10–25 s. Map freeze is display-only. UK/EN selection persists.
 
 The desktop companion is **NeuroFly** (`DesktopFly/bin/NeuroFly.exe`), with a fly tray icon.
-Its tab shows two head-relative eyes, ON/OFF changes, curiosity/reward/danger and active neural pools.
+Its tab shows two head-relative eyes, ON/OFF changes, curiosity and danger.
 Select an eye cell and **Neuron in 3D** to inspect a mapped photoreceptor.
 The cursor attracts at a safe distance; nearby movement triggers escape. Only uncovered recycle-bin icons are landing targets; nonempty bins are preferred.
+Targets and motivations are decoded from simulated neural responses, with no scripted interest/exploration schedule. **Target signal ↗** opens a contributing readout neuron. The native fly only senses, executes motor commands and animates; the decoder remains a model, not a trained biological policy.
 
 ## Development
 

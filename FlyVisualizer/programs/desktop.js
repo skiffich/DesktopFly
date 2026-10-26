@@ -56,7 +56,7 @@ export function pickObservation(state, x, y, width, height, surfaces = true) {
   }
   return best;
 }
-function installMap() {
+function installMap(showNeuron) {
   window.addEventListener('flywire-languagechange', draw);
   $('freezeMap').onclick = () => {
     if (!latest) return;
@@ -108,8 +108,8 @@ function installMap() {
     draw();
   };
   $('inspectTarget').onclick = () => {
-    selection = { kind: 'goal', key: 'goal' };
-    draw();
+    const index = (frozen || latest)?.action.goal?.neuron;
+    if (Number.isInteger(index)) showNeuron?.(index);
   };
 }
 function updateMap(state) {
@@ -181,7 +181,7 @@ function explain(state) {
       distance = Math.round(Math.hypot(goal.x - d.x, goal.y - d.y));
     return {
       title: t('Ціль: ') + placeName(goal.kind),
-      detail: t('{0} px від мушки · вибір враховує новизну місця, відстань і курсор.', distance)
+      detail: t('{0} px · обрано за нейронною відповіддю', distance)
     };
   }
   if (item.kind === 'bin') return {
@@ -215,7 +215,7 @@ function draw() {
     : '';
   badge.hidden = !frozen;
   badge.dataset.frozen = !!frozen;
-  $('inspectTarget').disabled = !d.connected || !state.action.goal;
+  $('inspectTarget').disabled = !d.connected || !Number.isInteger(state.action.goal?.neuron);
   if (!d.connected || !d.bounds) {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     $('observationTitle').textContent = t('Під’єднайте мушку');
@@ -402,7 +402,7 @@ export const desktopProgram = {
         $('connectDesktop').disabled = false;
       }
     };
-    installMap();
+    installMap(showNeuron);
     $('eyeMode').onchange = () => drawEyes(frozen || latest);
     for (const [eye, id] of ['leftEye', 'rightEye'].entries()) {
       const canvas = $(id);

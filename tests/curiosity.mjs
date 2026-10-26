@@ -24,7 +24,7 @@ assert.equal(program.action.goal.neuron,292,'The trace identifies the contributi
 brain.rates[290]=2;brain.rates[289]=1;program.update(brain,50);
 assert.ok(program.encoding.fleeing);assert.equal(program.encoding.curiosity,0);
 assert.equal(program.action.mode,'flee');
-brain.rates.fill(0);brain.v.fill(0);program.outputs={left:[],right:[],central:[]};program.update(brain,60);
+brain.rates.fill(0);brain.v.fill(0);program.update(brain,60);
 assert.equal(program.action.goal,null);assert.equal(Math.hypot(program.action.vx,program.action.vy),0);
 const full=sampleDesktop(validateSensors({...s,places:[b]}));
 const empty=sampleDesktop(validateSensors({...s,places:[{...b,full:false}]}));

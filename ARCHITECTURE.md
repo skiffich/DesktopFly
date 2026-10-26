@@ -6,7 +6,7 @@ HTTP: `127.0.0.1:4187`; pipe: `\\.\pipe\FlyWireDesktopBrain-v1`.
 
 ## Ownership
 
-- `FlyWire/runtime/`: `connectome.mjs` graph/search; `brain.mjs` simulation/probes; `desktop-program.mjs` sensor/readout adapter; `desktop-behavior.mjs` movement; `server.mjs` transport/registry.
+- `FlyWire/runtime/`: `connectome.mjs` graph/search; `brain.mjs` simulation/probes; `desktop-senses.mjs` measurements; `desktop-program.mjs` sensory encoding/neural readout; `desktop-behavior.mjs` mechanical actuator; `server.mjs` transport/registry.
 - `FlyVisualizer/`: `brain-client.js` shared stream; `brain-view.js` 3D/inspector; `programs/desktop.js` application UI.
 - `DesktopFly/`: native window, sensing, animation.
 
@@ -44,7 +44,15 @@ WebGL2 VBOs, cached anatomy, R32F timestamps, GPU picking. Waves follow skeleton
 NeuroFly additionally samples two head-relative 8×9 fans (angles × logarithmic distance), with temporal ON/OFF channels.
 `retina.mjs` bins annotated photoreceptors by hemisphere and anatomical coordinates; this is an engineered spatial adapter, **not measured ommatidial retinotopy**.
 Cursor visibility uses its local position and head direction, separately from captured luminance; a purple dot identifies that synthetic visual input.
-Virtual cursor/bin odors drive olfactory inputs; contact drives gustatory inputs. Synthetic reward/aversion currents target annotated PAM/PPL1 cells, and heading drives EPG cells. Subsequent propagation uses the full graph; movement still uses an engineered adapter gated by descending activity. Reward is a model variable, not evidence of pleasure or learned behavior.
+Virtual cursor/bin odors drive olfactory inputs; physical contact drives gustatory inputs. Synthetic appetitive/alarm currents target annotated PAM/PPL1 and mechanosensory cells; heading drives EPG cells. Subsequent propagation uses the full graph. Reward is a model variable, not evidence of pleasure or learned behavior.
+
+## Neural decisions and the body
+
+Object readout pools contain the actual postsynaptic targets of each retinal population, found from published directed edges. Candidate response is mean firing trace plus absolute membrane potential, including inhibitory responses. The strongest response selects a sensed object, with 15% retention hysteresis. Cursor pursuit is modulated by PAM activity; avoidance reads mechanosensory/PPL1 activity; surface inspection reads olfactory/gustatory activity. Without an object response, bilateral descending activity supplies a flight vector. All movement requires nonzero descending activity; there is no second smoothing state outside the neural firing traces.
+
+No visit counters, hand-scored novelty/distance/bin preferences, periodic cursor-interest schedule, or timed sniff/crawl/explore cycle remain. Native `DesktopFly` measures local pixels, geometry and visibility, then executes commands and draws animation. Contact is derived from those measurements. Occlusion and surface eligibility are physical constraints, not preference scores. The actuator handles alignment, support, leg placement, collision bounds and short transition dwells only. Neural dynamics determine target changes and inspection; they do not guarantee varied behavior or learned preferences.
+
+This remains an **engineered readout of the simulated connectome**, not a recovered or trained biological policy. Sensory mappings, population meanings, thresholds and motor decoding are assumptions. No artificial decision neurons or invented synapses are added. `action.goal.neuron` identifies a contributing readout neuron; the viewer's target-signal button opens that neuron. Causal regression tests hold sensors fixed and change neural responses, and silence neural outputs to verify movement stops.
 
 Bin eligibility requires its desktop icon rectangle to be inside the work area and uncovered by visible, non-minimized, non-cloaked windows. Own overlay and desktop hosts are excluded. Occlusion uses conservative window rectangles. `SHQueryRecycleBin` supplies only empty/nonempty status; names and file contents are not read. Eligibility is rechecked each capture, fullness about once a second.
 
