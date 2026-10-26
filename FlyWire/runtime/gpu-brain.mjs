@@ -85,8 +85,14 @@ export class GpuBrain extends Brain {
         await this.device.write(Buffer.from(array.buffer,array.byteOffset,array.byteLength));
       this.compute = await this.device.started;
       this.packet = Buffer.alloc(16 + n * 8);
+      this.packet.writeUInt32LE(n,0);
+      this.packet.writeUInt32LE(groups,12);
       this.external = new Float32Array(this.packet.buffer,this.packet.byteOffset+16,n);
       this.impulses = new Float32Array(this.packet.buffer,this.packet.byteOffset+16+n*4,n);
+      const frame = this.device.frame;
+      this.floats = new Float32Array(frame.buffer,frame.byteOffset,frame.byteLength/4);
+      this.integers = new Int32Array(frame.buffer,frame.byteOffset,frame.byteLength/4);
+      this.unsigned = new Uint32Array(frame.buffer,frame.byteOffset,frame.byteLength/4);
     } catch (error) { this.dispose(); throw error; }
   }
   step(now = performance.now()) {
@@ -106,18 +112,12 @@ export class GpuBrain extends Brain {
     for (const [index,strength] of this.stimulation) this.impulses[index] += strength;
     this.stimulation.clear();
     const scale = Math.min(1,this.graph.n * .03 / Math.max(1,this.fired.length)) * (connected ? 1 : .5);
-    this.packet.writeUInt32LE(this.graph.n,0); this.packet.writeUInt32LE(this.tick+1,4);
-    this.packet.writeFloatLE(scale,8); this.packet.writeUInt32LE(this.groupRates.length,12);
-    const frame = await this.device.request(this.packet);
+    this.packet.writeUInt32LE(this.tick+1,4);
+    this.packet.writeFloatLE(scale,8);
+    await this.device.request(this.packet);
     this.recurrentScale = scale;
-    const experiment = this.experiment;
-    if (experiment && !experiment.done && experiment.sourceTick !== null && experiment.deliveryTick === null) {
-      experiment.deliveryTick = this.tick+1;
-      for (const target of experiment.targets) target.contribution = target.weight * scale;
-    }
-    const floats = new Float32Array(frame.buffer,frame.byteOffset,frame.byteLength/4);
-    const integers = new Int32Array(frame.buffer,frame.byteOffset,frame.byteLength/4);
-    const unsigned = new Uint32Array(frame.buffer,frame.byteOffset,frame.byteLength/4);
+    this.recordDelivery();
+    const {floats, integers, unsigned} = this;
     this.previousFired = this.fired; this.fired = []; this.groupRates.fill(0);
     for (let i=0;i<this.graph.n;i++) {
       const p=i*8;

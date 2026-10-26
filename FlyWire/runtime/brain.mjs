@@ -131,6 +131,12 @@ export class Brain {
       contributions: contributions.slice(0, 6)
     };
   }
+  recordDelivery() {
+    const experiment = this.experiment;
+    if (!experiment || experiment.done || experiment.sourceTick === null || experiment.deliveryTick !== null) return;
+    experiment.deliveryTick = this.tick + 1;
+    for (const target of experiment.targets) target.contribution = target.weight * this.recurrentScale;
+  }
   step(now = performance.now()) {
     if (this.paused) return;
     const start = performance.now(),
@@ -152,11 +158,7 @@ export class Brain {
         this.flow[from * groupCount + graph.groupCodes[target]] += Math.abs(weight);
       }
     }
-    const experiment = this.experiment;
-    if (experiment && !experiment.done && experiment.sourceTick !== null && experiment.deliveryTick === null) {
-      experiment.deliveryTick = this.tick + 1;
-      for (const target of experiment.targets) target.contribution = target.weight * this.recurrentScale;
-    }
+    this.recordDelivery();
     for (const [index, strength] of this.stimulation) this.current[index] += strength;
     this.stimulation.clear();
 
