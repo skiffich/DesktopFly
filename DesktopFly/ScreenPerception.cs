@@ -94,22 +94,23 @@ internal sealed class ScreenPerception
             double distance = 55 * Math.Pow(11, (row + .5) / 9);
             double worldX = position.X + Math.Cos(direction) * distance,
                 worldY = position.Y + Math.Sin(direction) * distance;
-            if (!screen.Contains((int)worldX, (int)worldY) || excluded.Contains((int)worldX, (int)worldY))
-                continue;
-            double x = Math.Max(0, Math.Min(Width - 1.001, (worldX - screen.Left) / screen.Width * Width)),
-                y = Math.Max(0, Math.Min(Height - 1.001, (worldY - screen.Top) / screen.Height * Height));
-            int ix = (int)x, iy = (int)y;
-            double fx = x - ix, fy = y - iy;
-            eyes[i] = Math.Round(
-                image[iy * Width + ix] * (1 - fx) * (1 - fy) +
-                image[iy * Width + ix + 1] * fx * (1 - fy) +
-                image[(iy + 1) * Width + ix] * (1 - fx) * fy +
-                image[(iy + 1) * Width + ix + 1] * fx * fy, 3);
+            if (screen.Contains((int)worldX, (int)worldY) && !excluded.Contains((int)worldX, (int)worldY))
+            {
+                double x = Math.Max(0, Math.Min(Width - 1.001, (worldX - screen.Left) / screen.Width * Width)),
+                    y = Math.Max(0, Math.Min(Height - 1.001, (worldY - screen.Top) / screen.Height * Height));
+                int ix = (int)x, iy = (int)y;
+                double fx = x - ix, fy = y - iy;
+                eyes[i] = Math.Round(
+                    image[iy * Width + ix] * (1 - fx) * (1 - fy) +
+                    image[iy * Width + ix + 1] * fx * (1 - fy) +
+                    image[(iy + 1) * Width + ix] * (1 - fx) * fy +
+                    image[(iy + 1) * Width + ix + 1] * fx * fy, 3);
+            }
             if (previousEyes != null)
             {
                 double change = eyes[i] - previousEyes[i];
-                on[i] = Math.Max(0, change);
-                off[i] = Math.Max(0, -change);
+                on[i] = Math.Round(Math.Max(0, change), 3);
+                off[i] = Math.Round(Math.Max(0, -change), 3);
             }
         }
         Eyes = eyes;

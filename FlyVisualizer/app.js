@@ -36,7 +36,8 @@ document.getElementById('pause').onclick = () =>
 startBrainView(brain, notice);
 installProgramTabs(programs, { control: brain.control, notice, showNeuron(index) {
   document.getElementById('brainTab').click();
-  selectNeuron(index);
+  selectNeuron(index, {focus: 'fit'});
+  window.scrollTo({top: 0, behavior: 'smooth'});
 } })
   .then((update) => brain.subscribe(update))
   .catch((error) => notice(error.message));

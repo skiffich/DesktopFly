@@ -1773,3 +1773,9 @@ dl {
 .flySignals { padding: 12px 0; border-bottom: 1px solid #25353f; }
 .flySignals label { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 8px 0; font-size: 12px; color: #a6bcc8; }
 .flySignals meter { width: 48%; height: 8px; accent-color: #75d7bd; }
+@media (min-width: 900px) {
+  .modelDetails { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+  .modelDetails > details { grid-column: 1 / -1; }
+  .eyePanel { padding: 0; }
+  .flySignals { border-bottom: 0; }
+}

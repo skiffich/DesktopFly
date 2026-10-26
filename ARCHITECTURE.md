@@ -41,4 +41,11 @@ WebGL2 VBOs, cached anatomy, R32F timestamps, GPU picking. Waves follow skeleton
 
 320×180 capture at ~5 Hz → 16×9 luminance/motion and heuristic supports; cursor/window/bin geometry. No OCR, capture storage or external image transmission.
 
+NeuroFly additionally samples two head-relative 8×9 fans (angles × logarithmic distance), with temporal ON/OFF channels.
+`retina.mjs` bins annotated photoreceptors by hemisphere and anatomical coordinates; this is an engineered spatial adapter, **not measured ommatidial retinotopy**.
+Cursor visibility uses its local position and head direction, separately from captured luminance; a purple dot identifies that synthetic visual input.
+Virtual cursor/bin odors drive olfactory inputs; contact drives gustatory inputs. Synthetic reward/aversion currents target annotated PAM/PPL1 cells, and heading drives EPG cells. Subsequent propagation uses the full graph; movement still uses an engineered adapter gated by descending activity. Reward is a model variable, not evidence of pleasure or learned behavior.
+
+Bin eligibility requires its desktop icon rectangle to be inside the work area and uncovered by visible, non-minimized, non-cloaked windows. Own overlay and desktop hosts are excluded. Occlusion uses conservative window rectangles. `SHQueryRecycleBin` supplies only empty/nonempty status; names and file contents are not read. Eligibility is rechecked each capture, fullness about once a second.
+
 Preparation: connectivity → skeletons → overview → contacts. Stop the server; run `Setup-FlyWire.cmd`. Sources/checksums: `setup/sources.json`. [Data terms](https://flywire.ai/guidelines).

@@ -1,5 +1,6 @@
 // Ukrainian source strings are the fallback; English needs no runtime dependency.
 export const english = {
+  '⊕ Курсор': '⊕ Cursor',
   'Курсор': 'Cursor',
   'Цікавість': 'Curiosity',
   'Винагорода': 'Reward',

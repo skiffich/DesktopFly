@@ -87,7 +87,12 @@ export class Embodiment {
     this.event('takeoff', now);
   }
   perceive(s, now, salience = () => 0) {
-    if(this.goal?.kind==='bin'&&!s.places.some(p=>p.kind==='bin'&&Math.hypot(p.x-this.goal.x,p.y-this.goal.surfaceY)<80)){this.airborneUntil=now+1400;this.choose(s,now,salience);this.event('takeoff',now);}
+    if (this.goal?.kind === 'bin' && !s.places.some(p =>
+      p.kind === 'bin' && Math.hypot(p.x - this.goal.x, p.y - this.goal.surfaceY) < 80)) {
+      this.airborneUntil = now + 1400;
+      this.choose(s, now, salience);
+      this.event('takeoff', now);
+    }
     if (GROUNDED.has(this.mode) && this.goal) {
       const support = s.places.find(
         (p) =>
@@ -156,7 +161,8 @@ export class Embodiment {
     const cursorOdor = Math.exp(-cursorDistance / 320);
     const curiosity = fleeing ? 0 : clamp((cursorVisible ? .7 : 0) + cursorOdor * .5, 0, 1);
     const reward = curiosity * clamp((cursorDistance - 170) / 100, 0, 1);
-    if (!fleeing && this.mode === 'fly' && curiosity > .4) {
+    const investigate = curiosity > .14 && now % 18000 < 6000;
+    if (!fleeing && this.mode === 'fly' && investigate) {
       const bearing = Math.atan2(s.y - s.cursorY, s.x - s.cursorX) + .35;
       this.goal = {
         kind: 'cursor',
@@ -164,7 +170,7 @@ export class Embodiment {
         y: clamp(s.cursorY + Math.sin(bearing) * 250, b.top + 8, b.bottom - 8)
       };
       this.nextGoal = now + 1200;
-    } else if (!fleeing && this.goal.kind === 'cursor' && curiosity <= .4) {
+    } else if (!fleeing && this.goal.kind === 'cursor' && !investigate) {
       this.choose(s, now, salience);
     }
     let binOdor = 0;

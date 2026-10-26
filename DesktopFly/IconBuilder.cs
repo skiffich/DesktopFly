@@ -17,7 +17,9 @@ internal static class IconBuilder
         {
             graphics.Clear(Color.Transparent);
             graphics.ScaleTransform(.75f, .75f);
-            sprites.Draw(graphics, new PointF(32, 32), new FlyAnimation(), .01, -1);
+            FlyAnimation pose = new FlyAnimation();
+            pose.Update(0, "fly", -Math.PI / 2, 0);
+            sprites.Draw(graphics, new PointF(32, 32), pose, .01, -1);
             IntPtr handle = image.GetHicon();
             try
             {

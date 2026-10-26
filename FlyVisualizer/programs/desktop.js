@@ -185,7 +185,12 @@ function explain(state) {
       detail: t('{0} px від мушки · вибір враховує новизну місця, відстань і курсор.', distance)
     };
   }
-  if(item.kind==='bin')return{title:placeName('bin'),detail:item.full===true?t('Кошик непорожній: сильніше умовне джерело запаху.'):item.full===false?t('Кошик порожній: слабкий умовний запах.'):t('Заповненість кошика невідома.')};
+  if (item.kind === 'bin') return {
+    title: placeName('bin'),
+    detail: item.full === true ? t('Кошик непорожній: сильніше умовне джерело запаху.')
+      : item.full === false ? t('Кошик порожній: слабкий умовний запах.')
+      : t('Заповненість кошика невідома.')
+  };
   const description = {
     bin: t('Позначена опора кошика: на неї можна сісти й дослідити.'),
     window: t('Кандидат на посадку з геометрії вікна.'),
@@ -296,6 +301,17 @@ function draw() {
   ctx.stroke();
   const fly = p(d),
     goal = state.action.goal;
+  if (Number.isFinite(d.cursorX) && Number.isFinite(d.cursorY)) {
+    const cursor = p({x: d.cursorX, y: d.cursorY});
+    ctx.strokeStyle = state.encoding?.fleeing ? '#f29182' : '#b8abef';
+    ctx.beginPath();
+    ctx.arc(cursor.x, cursor.y, 5, 0, Math.PI * 2);
+    ctx.moveTo(cursor.x - 8, cursor.y);
+    ctx.lineTo(cursor.x + 8, cursor.y);
+    ctx.moveTo(cursor.x, cursor.y - 8);
+    ctx.lineTo(cursor.x, cursor.y + 8);
+    ctx.stroke();
+  }
   if (goal) {
     const target = p(goal);
     ctx.strokeStyle = '#f1c886a0';
@@ -374,6 +390,12 @@ function drawEyes(state) {
       if (cell === eyeCell) {
         ctx.strokeStyle = '#f3d08d';
         ctx.strokeRect(i % 8 * 20 + .5, Math.floor(i / 8) * 20 + .5, 19, 19);
+      }
+      if (cell === state?.encoding?.cursorCell && d?.connected) {
+        ctx.fillStyle = '#c2aaff';
+        ctx.beginPath();
+        ctx.arc(i % 8 * 20 + 10, Math.floor(i / 8) * 20 + 10, 3, 0, Math.PI * 2);
+        ctx.fill();
       }
     }
   }

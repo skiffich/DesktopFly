@@ -55,7 +55,10 @@ export function validateSensors(value) {
         throw Error('Invalid surface confidence');
       result.strength = place.strength;
     }
-    if(place.full!=null){if(typeof place.full!=='boolean')throw Error('Invalid bin state');result.full=place.full;}
+    if (place.full != null) {
+      if (typeof place.full !== 'boolean') throw Error('Invalid bin state');
+      result.full = place.full;
+    }
     return result;
   });
   return {
@@ -139,13 +142,15 @@ export class DesktopProgram {
   encode(brain, now) {
     const s = this.lastSensors;
     const p = this.body.perceive(s, now, (place) => this.salience(brain, s, place));
+    p.cursorCell = p.cursorVisible ? retinalCell(s, {x: s.cursorX, y: s.cursorY}) : -1;
     this.encoding = p;
     for (const [cell, pool] of this.retinalCells.entries()) {
       const light = s.eyes?.[cell] ?? s.retina[cell];
       const on = s.lightOn?.[cell] ?? 0, off = s.lightOff?.[cell] ?? 0;
       for (const i of pool) {
         const pulse = (brain.tick + i * 13) % 37 < 12 ? 1 : .18;
-        brain.current[i] += (.18 + light * .7 + (on + off) * 2) * pulse;
+        const cursor = cell === p.cursorCell ? .9 : 0;
+        brain.current[i] += (.18 + light * .7 + (on + off) * 2 + cursor) * pulse;
       }
     }
     const alarm = Math.max(p.threat, p.wallThreat * 0.5);
@@ -201,6 +206,9 @@ export class DesktopProgram {
             connected: now - this.sensorTime < 1000,
             x: s.x,
             y: s.y,
+            cursorX: s.cursorX,
+            cursorY: s.cursorY,
+            heading: s.heading,
             bounds: s.bounds,
             movementBounds: s.movementBounds,
             places: s.places,

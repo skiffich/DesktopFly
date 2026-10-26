@@ -36,31 +36,46 @@ internal sealed class DesktopScene
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     private static extern IntPtr FindWindowEx(
         IntPtr parent, IntPtr after, string className, string title);
-    [DllImport("user32.dll")] private static extern bool IsIconic(IntPtr window);
-    [DllImport("user32.dll", CharSet=CharSet.Unicode)] private static extern int GetClassName(IntPtr window, StringBuilder name, int count);
-    [DllImport("dwmapi.dll")] private static extern int DwmGetWindowAttribute(IntPtr window, int attribute, out int value, int size);
-    [StructLayout(LayoutKind.Sequential)] private struct BinInfo { public uint size; public long bytes, items; }
-    [DllImport("shell32.dll", CharSet=CharSet.Unicode)] private static extern int SHQueryRecycleBin(string root, ref BinInfo info);
+    [DllImport("user32.dll")]
+    private static extern bool IsIconic(IntPtr window);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern int GetClassName(IntPtr window, StringBuilder name, int count);
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmGetWindowAttribute(IntPtr window, int attribute, out int value, int size);
+    [StructLayout(LayoutKind.Sequential)]
+    private struct BinInfo { public uint size; public long bytes, items; }
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+    private static extern int SHQueryRecycleBin(string root, ref BinInfo info);
     private Rectangle binArea;
-    internal static bool IsUncovered(Rectangle target, IEnumerable<Rectangle> windows) {
-        if(target.IsEmpty)return false;
-        foreach(Rectangle window in windows)if(window.IntersectsWith(target))return false;
+    internal static bool IsUncovered(Rectangle target, IEnumerable<Rectangle> windows)
+    {
+        if (target.IsEmpty) return false;
+        foreach (Rectangle window in windows)
+            if (window.IntersectsWith(target)) return false;
         return true;
     }
-    private static bool BinVisible(Rectangle target, IntPtr ownWindow) {
-        var covers=new List<Rectangle>();
-        EnumWindows(delegate(IntPtr window,IntPtr unused){
-            if(window==ownWindow||!IsWindowVisible(window)||IsIconic(window))return true;
-            int cloaked;if(DwmGetWindowAttribute(window,14,out cloaked,4)==0&&cloaked!=0)return true;
-            var name=new StringBuilder(128);GetClassName(window,name,name.Capacity);
-            if(name.ToString()=="Progman"||name.ToString()=="WorkerW")return true;
-            NativeRect r;if(GetWindowRect(window,out r))covers.Add(Rectangle.FromLTRB(r.Left,r.Top,r.Right,r.Bottom));return true;
-        },IntPtr.Zero);
-        return IsUncovered(target,covers);
+    private static bool BinVisible(Rectangle target, IntPtr ownWindow)
+    {
+        List<Rectangle> covers = new List<Rectangle>();
+        EnumWindows(delegate(IntPtr window, IntPtr unused)
+        {
+            if (window == ownWindow || !IsWindowVisible(window) || IsIconic(window)) return true;
+            int cloaked;
+            if (DwmGetWindowAttribute(window, 14, out cloaked, 4) == 0 && cloaked != 0) return true;
+            StringBuilder name = new StringBuilder(128);
+            GetClassName(window, name, name.Capacity);
+            if (name.ToString() == "Progman" || name.ToString() == "WorkerW") return true;
+            NativeRect r;
+            if (GetWindowRect(window, out r))
+                covers.Add(Rectangle.FromLTRB(r.Left, r.Top, r.Right, r.Bottom));
+            return true;
+        }, IntPtr.Zero);
+        return IsUncovered(target, covers);
     }
-    internal static bool? BinFull() {
-        BinInfo info=new BinInfo {size=(uint)Marshal.SizeOf(typeof(BinInfo))};
-        return SHQueryRecycleBin(null,ref info)==0&&info.items>=0?(bool?)(info.items>0):null;
+    internal static bool? BinFull()
+    {
+        BinInfo info = new BinInfo { size = (uint)Marshal.SizeOf(typeof(BinInfo)) };
+        return SHQueryRecycleBin(null, ref info) == 0 && info.items >= 0 ? (bool?)(info.items > 0) : null;
     }
     private DateTime lastCapture = DateTime.MinValue, lastPlaces = DateTime.MinValue;
     private readonly ScreenPerception vision = new ScreenPerception();
@@ -143,11 +158,17 @@ internal sealed class DesktopScene
                 }
                 return true;
             }, IntPtr.Zero);
-            Rectangle? detected=LocateBin();
-            binArea=BinOverride.HasValue?new Rectangle(BinOverride.Value.X-28,BinOverride.Value.Y-8,56,56):detected.GetValueOrDefault();
-            if(!binArea.IsEmpty&&bounds.Contains(binArea)&&BinVisible(binArea,ownWindow)) {
-                bool? full=BinFull();
-                found.Add(new Place {x=binArea.Left+binArea.Width/2,y=binArea.Top+8,x1=Math.Max(bounds.Left,binArea.Left),x2=Math.Min(bounds.Right,binArea.Right),kind="bin",strength=full==true?1:.55,full=full});
+            binArea = BinOverride.HasValue
+                ? new Rectangle(BinOverride.Value.X - 28, BinOverride.Value.Y - 8, 56, 56)
+                : LocateBin().GetValueOrDefault();
+            if (!binArea.IsEmpty && bounds.Contains(binArea) && BinVisible(binArea, ownWindow))
+            {
+                bool? full = BinFull();
+                found.Add(new Place {
+                    x = binArea.Left + binArea.Width / 2, y = binArea.Top + 8,
+                    x1 = binArea.Left, x2 = binArea.Right, kind = "bin",
+                    strength = full == true ? 1 : .55, full = full
+                });
             }
             geometryPlaces = found;
         }
@@ -168,7 +189,8 @@ internal sealed class DesktopScene
                 tiny.DrawImage(capture, new Rectangle(0, 0, 320, 180));
                 vision.Analyze(thumbnail, bounds, own, body, heading);
                 List<Place> combined = new List<Place>(geometryPlaces);
-                if(!binArea.IsEmpty&&!BinVisible(binArea,ownWindow))combined.RemoveAll(p=>p.kind=="bin");
+                if (!binArea.IsEmpty && !BinVisible(binArea, ownWindow))
+                    combined.RemoveAll(p => p.kind == "bin");
                 combined.AddRange(vision.Surfaces);
                 if (combined.Count > 100)
                     combined.RemoveRange(100, combined.Count - 100);
@@ -236,4 +258,3 @@ internal sealed class DesktopScene
         return null;
     }
 }
-
