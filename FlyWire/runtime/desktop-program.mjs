@@ -197,18 +197,22 @@ export class DesktopProgram {
       const score = goal.kind === 'cursor' ? Math.max(activity, odorRate) * curiosity : activity;
       return {goal, cell, odor, score};
     });
-    let best = null, highest = .001;
+    let best = null, current = null, nearest = Infinity;
     for (const candidate of responses) {
-      if (candidate.score > highest) { best = candidate; highest = candidate.score; }
+      if (candidate.score > (best?.score ?? .001)) best = candidate;
+      if (!sameSurface(candidate.goal, held)) continue;
+      const distance = Math.hypot(candidate.goal.x-held.x, candidate.goal.y-held.y);
+      if (distance < nearest) { current = candidate; nearest = distance; }
     }
-    const current = held && responses.filter(({goal}) => sameSurface(goal, held))
-      .sort((a,b) => Math.hypot(a.goal.x-held.x,a.goal.y-held.y) - Math.hypot(b.goal.x-held.x,b.goal.y-held.y))[0];
     // A competing neural response must remain stronger, rather than win one spike.
-    if (current && best && best !== current && best.score > current.score * 1.4) {
+    const competing = current && best && best !== current && best.score > current.score * 1.4;
+    if (competing) {
       if (!sameSurface(best.goal, this.challenger?.goal)) this.challenger = {goal:best.goal, since:now};
       if (now - this.challenger.since < 700) best = current;
-    } else this.challenger = null;
-    if (current && (!best || highest <= current.score * 1.4)) best = current;
+    } else {
+      this.challenger = null;
+      best = current || best;
+    }
     if (best) {
       const {goal, cell, odor, score} = best;
       const pool = odor ? this.olfactory : this.readouts[cell] || [];
