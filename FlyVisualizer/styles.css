@@ -4,7 +4,6 @@
     13px 'Segoe UI',
     system-ui,
     sans-serif;
-
   --mint: #b2e5d5;
 }
 * {
@@ -61,7 +60,6 @@ a {
 .topbar {
   display: flex;
   align-items: center;
-
   padding: 0 26px;
   border-bottom: 1px solid var(--line);
 }
@@ -75,9 +73,7 @@ a {
 }
 .wordmark small {
   display: block;
-
   font-weight: 500;
-
   color: #718a98;
   margin-top: 3px;
 }
@@ -104,8 +100,6 @@ a {
 }
 main {
   display: grid;
-  grid-template-columns: 235px minmax(280px, 1fr) 280px;
-  min-height: calc(100vh - 76px);
 }
 
 .left {
@@ -116,21 +110,17 @@ main {
 }
 .eyebrow {
   display: block;
-
   font-weight: 600;
-
   color: #6b8797;
 }
 h1 {
   font-weight: 400;
-
   color: #deedea;
 }
 h2 {
   font-weight: 400;
   letter-spacing: -0.4px;
   color: #deedea;
-
   overflow-wrap: anywhere;
 }
 
@@ -189,12 +179,8 @@ summary {
 
 .stage {
   position: sticky;
-
   min-width: 0;
-  height: calc(100vh - 76px);
-
   overflow: hidden;
-  background: radial-gradient(ellipse at 50% 38%, #12282c66, transparent 65%);
 }
 #brain {
   position: absolute;
@@ -215,33 +201,26 @@ summary {
 }
 .stageFooter {
   position: absolute;
-
   display: flex;
   justify-content: space-between;
-
   pointer-events: none;
 }
 .timeline {
   position: absolute;
   left: 24px;
   right: 24px;
-
   display: flex;
-
   align-items: center;
   border-top: 1px solid #24343b;
-
   pointer-events: none;
 }
 .timeline strong {
   display: block;
   color: var(--mint);
-
   font-weight: 350;
 }
 .timeline small {
   display: block;
-
   margin-top: 5px;
 }
 .timeline canvas {
@@ -254,7 +233,6 @@ summary {
   position: absolute;
   left: 24px;
   right: 24px;
-
   pointer-events: none;
 }
 
@@ -291,9 +269,7 @@ summary {
 }
 dl {
   display: grid;
-
   margin: 20px 0;
-
   line-height: 1.6;
 }
 dt {
@@ -317,7 +293,6 @@ dd {
 
 .tabs {
   display: flex;
-
   margin-top: 10px;
 }
 .tabs button {
@@ -336,7 +311,6 @@ dd {
 .connectionList button {
   display: grid;
   grid-template-columns: 1fr auto;
-
   width: 100%;
   text-align: left;
   border: 0;
@@ -392,9 +366,6 @@ dd {
   background: #29424d;
 }
 @media (min-width: 1550px) {
-  main {
-    grid-template-columns: 260px minmax(300px, 1fr) 310px;
-  }
   .stage {
     min-height: 760px;
   }
@@ -428,11 +399,7 @@ dd {
 }
 @media (max-width: 650px) {
   .topbar {
-    height: auto;
-    min-height: 100px;
-    padding: 16px;
     flex-wrap: wrap;
-    gap: 12px;
   }
   .wordmark {
     font-size: 22px;
@@ -443,75 +410,21 @@ dd {
   }
   .topbar #pause {
     margin-left: auto;
-    font-size: 10px;
-  }
-  .topbar nav button {
-    font-size: 11px;
   }
   main {
     display: flex;
     flex-direction: column;
   }
   .stage {
-    order: 0;
     position: relative;
-    height: 76vh;
-    min-height: 590px;
   }
   .left {
-    order: 1;
     border-right: 0;
     border-top: 1px solid var(--line);
-  }
-  .right {
-    order: 2;
-  }
-
-  .left .results {
-    max-height: 160px;
-  }
-  .home {
-    top: 65px;
-    right: 12px;
-  }
-  .sceneLabel {
-    left: 16px;
-    top: 20px;
-  }
-  .causalPanel {
-    left: 16px;
-    right: 16px;
-    bottom: 145px;
-  }
-  .causalStages {
-    gap: 5px;
-  }
-  .causalStages small {
-    font-size: 6px;
-  }
-  .causalStages strong {
-    font-size: 15px;
-  }
-  .stageFooter {
-    left: 16px;
-    right: 16px;
-    bottom: 116px;
-    font-size: 6px;
-  }
-  .timeline {
-    left: 16px;
-    right: 16px;
-    gap: 10px;
   }
 
   .desktopGrid {
     grid-template-columns: 1fr;
-  }
-  #desktopPage {
-    padding: 30px 16px;
-  }
-  .desktopGrid article {
-    padding: 18px;
   }
 }
 #brain:focus-visible {
@@ -683,7 +596,6 @@ summary {
 }
 .stageFooter {
   font-size: 10px;
-
   left: 24px;
   right: 24px;
   color: #73929f;
@@ -960,7 +872,6 @@ dl {
 
   .left > section {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 130px;
     gap: 8px;
     align-items: center;
   }
@@ -978,8 +889,6 @@ dl {
 
   .stage {
     order: 1;
-    min-height: 610px;
-    height: 72vh;
   }
   .right {
     order: 2;
@@ -997,7 +906,6 @@ dl {
   }
   .sceneLabel > span:last-child {
     font-size: 11px;
-    max-width: 270px;
   }
   .home {
     top: 18px;
@@ -1014,7 +922,6 @@ dl {
   .causalPanel {
     left: 16px;
     right: 16px;
-    bottom: 144px;
   }
   .causalStages small {
     font-size: 10px;
@@ -1035,10 +942,8 @@ dl {
     font-size: 25px;
   }
   .stageFooter {
-    bottom: 108px;
     left: 16px;
     right: 16px;
-    font-size: 9px;
   }
   .modelNote {
     display: none;
@@ -1047,7 +952,6 @@ dl {
     display: block;
     position: absolute;
     right: 16px;
-    top: 100px;
     font-size: 11px;
     padding: 7px 10px;
     background: #2a2b22dd;
@@ -1059,9 +963,6 @@ dl {
   }
   .desktopGrid article {
     padding: 20px;
-  }
-  .desktopHeading h1 {
-    font-size: 26px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1352,7 +1253,6 @@ dl {
 .mapLegend {
   display: flex;
   align-items: center;
-
   flex-wrap: wrap;
   margin: 12px 0;
   font-size: 10px;

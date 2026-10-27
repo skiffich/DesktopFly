@@ -15,8 +15,6 @@ internal sealed class MotorCommand
     public double vy { get; set; }
     public bool land { get; set; }
     public double heading { get; set; }
-    public long brainTick { get; set; }
-    public string reason { get; set; }
     public string mode { get; set; }
     public MotorGoal goal { get; set; }
     private static bool InRange(double value, double limit)
@@ -61,7 +59,7 @@ internal sealed class BrainBridge : IDisposable
         lock (gate)
             return (DateTime.UtcNow - received).TotalMilliseconds < 700
             ? command
-            : new MotorCommand { reason = "Waiting for FlyWire brain" };
+            : new MotorCommand();
     }
     private void Loop()
     {
