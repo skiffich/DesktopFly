@@ -186,21 +186,6 @@ details {
 summary {
   cursor: pointer;
 }
-details label {
-  display: block;
-  font-size: 10px;
-  color: #7d97a6;
-  margin: 16px 0;
-}
-input[type='range'] {
-  display: block;
-  width: 100%;
-  margin-top: 10px;
-  accent-color: var(--mint);
-}
-input[type='checkbox'] {
-  accent-color: var(--mint);
-}
 
 .stage {
   position: sticky;
@@ -264,11 +249,7 @@ input[type='checkbox'] {
   min-width: 0;
   width: 40%;
 }
-.timeline > div:last-child {
-  font-size: 10px;
-  color: #92b8b8;
-  white-space: nowrap;
-}
+
 .causalPanel {
   position: absolute;
   left: 24px;
@@ -522,9 +503,7 @@ dd {
     right: 16px;
     gap: 10px;
   }
-  .timeline > div:last-child {
-    font-size: 8px;
-  }
+
   .desktopGrid {
     grid-template-columns: 1fr;
   }
@@ -595,12 +574,6 @@ h3 {
   font-weight: 550;
   margin: 22px 0 10px;
   color: #c4dadc;
-}
-.intro {
-  font-size: 12px;
-  line-height: 1.65;
-  color: #8fa8b4;
-  margin: 0 0 20px;
 }
 
 .search {
@@ -757,9 +730,6 @@ summary {
 }
 .timeline canvas {
   height: 62px;
-}
-.sectionHead .eyebrow {
-  color: #7a9fa7;
 }
 
 .neuronTag {
@@ -987,10 +957,7 @@ dl {
     border: 0;
     background: #0d171e;
   }
-  .left > h1,
-  .left > .intro {
-    display: none;
-  }
+
   .left > section {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 130px;
@@ -1116,10 +1083,6 @@ dl {
 .stage {
   top: 70px;
 }
-.left > h1 {
-  font-size: 19px;
-  margin-bottom: 20px;
-}
 
 #networkMeaning {
   font-size: 11px;
@@ -1175,10 +1138,7 @@ dl {
     border: 0;
     background: #0d171e;
   }
-  .left > h1,
-  .left > .intro {
-    display: none;
-  }
+
   .left > section {
     display: grid;
     position: relative;
@@ -1318,12 +1278,7 @@ dl {
   font-weight: 450;
   font-size: 12px;
 }
-.flyConnection small {
-  display: block;
-  font-size: 10px;
-  color: #73939e;
-  margin-top: 7px;
-}
+
 .desktopGrid > article {
   grid-column: 1/-1;
 }
@@ -1462,9 +1417,7 @@ dl {
     padding: 0;
     margin-top: 12px;
   }
-  .flyConnection small {
-    display: none;
-  }
+
   .mapToolbar {
     gap: 8px;
     flex-wrap: wrap;
@@ -1510,9 +1463,7 @@ dl {
   margin-top: 0;
   font-size: 28px;
 }
-.desktopHeading .intro {
-  margin: 8px 0 0;
-}
+
 .mapWorkspace {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 230px;
@@ -1569,9 +1520,7 @@ dl {
     font-size: 26px;
     margin-bottom: 6px;
   }
-  .desktopHeading .intro {
-    margin-top: 4px;
-  }
+
   .desktopGrid .mapExperience {
     padding: 16px;
   }

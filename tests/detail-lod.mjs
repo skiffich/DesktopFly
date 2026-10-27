@@ -92,12 +92,8 @@ const spikeView = {
 };
 const ticks = Int32Array.from({ length: 30 }, (_, age) => 100 - age);
 BrainRenderer.prototype.setSpikeTimes.call(spikeView, ticks, { tick: 100, paused: false });
-assert.equal(
-  spikeView.recentCount,
-  Array.from({ length: 30 }, (_, age) => Math.round(255 * Math.exp(-age / 6))).filter(
-    (value) => value > 30
-  ).length
-);
+assert.equal(spikeView.waveStarts[0], 1, 'Recent spikes start a visible wave');
+assert.equal(spikeView.waveStarts[25], -10000, 'Old spikes do not start a wave');
 
 const originalFetch = globalThis.fetch,
   pendingRequests = [];

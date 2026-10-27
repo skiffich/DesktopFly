@@ -62,10 +62,7 @@ export class BrainRenderer {
     this.camera = 3;
     this.settings = {};
     this.selected = -1;
-    this.frameCount = 0;
-    this.fps = 0;
-    this.lastFps = performance.now();
-    this.lastDraw = this.lastFps;
+    this.lastDraw = performance.now();
     const gl = this.gl,
       vs = `#version 300 es
       precision highp float; precision highp int;
@@ -145,12 +142,11 @@ export class BrainRenderer {
     gl.disable(gl.DEPTH_TEST);
     this.multiDraw = gl.getExtension('WEBGL_multi_draw');
     const debug = gl.getExtension('WEBGL_debug_renderer_info');
-    this.gpuInfo =
+    canvas.dataset.gpu =
       'WebGL 2 · ' +
       (debug ? gl.getParameter(debug.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)) +
       ' · ' +
       (this.multiDraw ? 'multi-draw' : 'GPU index batches');
-    canvas.dataset.gpu = this.gpuInfo;
     this.bindInput();
     requestAnimationFrame((t) => this.draw(t));
   }
@@ -182,9 +178,6 @@ export class BrainRenderer {
     } finally {
       for (const shader of shaders) gl.deleteShader(shader);
     }
-  }
-  get gpuDescription() {
-    return this.gpuInfo + t(' · кеш анатомії');
   }
   texture(texture, data, unit) {
     const gl = this.gl;
@@ -350,11 +343,8 @@ export class BrainRenderer {
     }
     this.lastSeenTick = state.tick;
     const now = this.visualNow / 1000;
-    this.recentCount = 0;
     for (let i = 0; i < this.n; i++) {
       const age = state.tick - ticks[i];
-      // Matches the former decayed-activity threshold: round(255 * exp(-age / 6)) > 30.
-      if (age >= 0 && age <= 12) this.recentCount++;
       if (
         ticks[i] > this.seenSpikes[i] &&
         age < 25 &&
@@ -1066,12 +1056,6 @@ export class BrainRenderer {
           draw(this.contactWaves, true, 1, 4.5, 6);
         }
       }
-    }
-    this.frameCount++;
-    if (now - this.lastFps > 1000) {
-      this.fps = Math.round((this.frameCount * 1000) / (now - this.lastFps));
-      this.frameCount = 0;
-      this.lastFps = now;
     }
     requestAnimationFrame((t) => this.draw(t));
   }

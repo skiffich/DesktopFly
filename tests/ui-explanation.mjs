@@ -47,12 +47,11 @@ try {
     }
   };
   globalThis.devicePixelRatio = 1;
-  const renderer = { settings: { mode: 'activity' }, scale: 1, baseScale: 1, fps: 60 };
   const state = { groups: [], flow: [], spikes: 3, wallTime: 1 };
-  updateActivityPanel(state, renderer);
-  updateActivityPanel(state, renderer);
+  updateActivityPanel(state);
+  updateActivityPanel(state);
   assert.equal(segments, 0, 'Refreshing labels must not duplicate a timeline sample');
-  updateActivityPanel({ ...state, wallTime: 2 }, renderer);
+  updateActivityPanel({ ...state, wallTime: 2 });
   assert.equal(segments, 1, 'A new frame must extend the timeline');
 } finally {
   Object.assign(globalThis, originals);
