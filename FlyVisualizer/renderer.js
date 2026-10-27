@@ -303,7 +303,6 @@ export class BrainRenderer {
       context[edge.source] = 255;
       context[edge.target] = 255;
     }
-    this.contextMask = context;
     this.texture(this.contextTexture, context, 2);
     if (changed) {
       for (const name of ['skeleton', 'neighbors', 'contacts', 'contactWaves']) {
@@ -543,8 +542,7 @@ export class BrainRenderer {
       this.disposeGeometry(this[name]);
       this[name] = null;
     }
-    this.contextMask = new Uint8Array(this.textureCapacity);
-    this.texture(this.contextTexture, this.contextMask, 2);
+    this.texture(this.contextTexture, new Uint8Array(this.textureCapacity), 2);
     if (this.settings.mode === 'circuit') this.settings.mode = 'activity';
     this.rebuildFlow();
   }

@@ -50,7 +50,6 @@ export const english = {
   'Мозок': 'Brain',
   'З’єднання…': 'Connecting…',
   'Ⅱ Пауза мозку': 'Ⅱ Pause brain',
-  'Знайти нейрон': 'Find a neuron',
   'Усі групи': 'All groups',
   'нейронів': 'neurons',
   'синапсів': 'synapses',

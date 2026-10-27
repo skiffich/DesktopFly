@@ -432,10 +432,8 @@ export const desktopProgram = {
           : {
               ...next,
               desktop: { connected: false },
-              outputs: {},
               action: {},
-              encoding: null,
-              behaviorEvents: []
+              encoding: null
             };
         $('connectDesktop').textContent = connected
           ? t('Від’єднати програму')

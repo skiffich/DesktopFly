@@ -117,13 +117,13 @@ try {
   assert.equal(node.nodeValue, 'Мозок');
   assert.equal(attributes['aria-label'], 'Мова');
   assert.equal(events, 2);
-  node.nodeValue = '  Знайти\n  нейрон  ';
+  node.nodeValue = '  Тип або\n  ID нейрона  ';
   select.value = 'en';
   select.onchange();
-  assert.equal(node.nodeValue, '  Find a neuron  ');
+  assert.equal(node.nodeValue, '  Neuron type or ID  ');
   select.value = 'uk';
   select.onchange();
-  assert.equal(node.nodeValue, '  Знайти нейрон  ');
+  assert.equal(node.nodeValue, '  Тип або ID нейрона  ');
   node.nodeValue = 'Не вдалося завантажити нейрон: HTTP 404';
   select.value = 'en';
   select.onchange();

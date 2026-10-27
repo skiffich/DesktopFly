@@ -13,7 +13,6 @@ function createRow(target, selectNeuron) {
   const value = document.createElement('b');
   const spike = document.createElement('small');
   label.textContent = target.label;
-  button.dataset.neuron = target.index;
   button.append(label, value, spike);
   button.onclick = () => {
     selectNeuron(target.index, {focus: 'fit'});
