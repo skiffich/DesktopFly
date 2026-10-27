@@ -28,8 +28,7 @@ export class Connectome {
       inputSum: [Float32Array, n],
       positions: [Float32Array, n * 3],
       transmitters: [Uint8Array, n],
-      groupCodes: [Uint8Array, n],
-      sides: [Int8Array, n]
+      groupCodes: [Uint8Array, n]
     };
     for (const [name, [Type, length]] of Object.entries(buffers)) {
       this[name] = readArray(resolve(directory, name + '.bin'), Type);

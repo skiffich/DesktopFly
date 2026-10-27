@@ -4,6 +4,9 @@ $application = Join-Path $PSScriptRoot 'bin/gpu-preference-test.exe'
 foreach ($target in @($application,(Split-Path $application))) {
     if ((Test-Path -LiteralPath $target) -and ((Get-Item -LiteralPath $target).Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw 'Reparse point refused' }
 }
+if (-not (Test-Path -LiteralPath (Split-Path $application))) {
+    New-Item -ItemType Directory -Path (Split-Path $application) | Out-Null
+}
 Set-Content -LiteralPath $application -Value 'Non-executable fixture, never launched.'
 $global:gpuTestWrites = @()
 function Test-Path([string]$LiteralPath, [string]$PathType = 'Any') {

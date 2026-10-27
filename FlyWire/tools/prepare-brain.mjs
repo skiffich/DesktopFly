@@ -147,8 +147,7 @@ for await (const line of rows('connections_no_threshold.csv.gz')) {
 const positions = new Float32Array(n * 3),
   transmitters = new Uint8Array(n),
   groups = [...new Set(nodes.map((n) => n.group))],
-  groupCodes = new Uint8Array(n),
-  sides = new Int8Array(n);
+  groupCodes = new Uint8Array(n);
 let neuronsHeader = true;
 for await (const line of rows('neurons.csv.gz')) {
   if (neuronsHeader) {
@@ -162,7 +161,6 @@ for await (const line of rows('neurons.csv.gz')) {
 for (let i = 0; i < n; i++) {
   positions.set(nodes[i].position, i * 3);
   groupCodes[i] = groups.indexOf(nodes[i].group);
-  sides[i] = nodes[i].side === 'left' ? -1 : nodes[i].side === 'right' ? 1 : 0;
 }
 for (const [name, array] of Object.entries({
   offsets,
@@ -175,8 +173,7 @@ for (const [name, array] of Object.entries({
   inputSum,
   positions,
   transmitters,
-  groupCodes,
-  sides
+  groupCodes
 }))
   save(name + '.bin', Buffer.from(array.buffer, array.byteOffset, array.byteLength));
 save('nodes.json', JSON.stringify(nodes));

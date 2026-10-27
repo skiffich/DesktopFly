@@ -56,8 +56,7 @@
       "inputSum.bin": 557020,
       "positions.bin": 1671060,
       "transmitters.bin": 139255,
-      "groupCodes.bin": 139255,
-      "sides.bin": 139255
+      "groupCodes.bin": 139255
     },
     "skeletons": {
       "skeleton-records.bin": 4292454912,

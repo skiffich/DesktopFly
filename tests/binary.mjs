@@ -62,8 +62,7 @@ try {
     positions: new Float32Array([0, 0, 0, 1, 1, 1]),
     inputSum: new Float32Array([0, 3]),
     transmitters: new Uint8Array([1, 2]),
-    groupCodes: new Uint8Array([0, 1]),
-    sides: new Int8Array([-1, 1])
+    groupCodes: new Uint8Array([0, 1])
   };
   for (const [name, array] of Object.entries(buffers)) saveArray(name, array);
   const graph = new Connectome(directory);
